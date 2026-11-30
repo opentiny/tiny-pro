@@ -240,7 +240,10 @@ CREATE DATABASE tinypro_db
   COLLATE utf8mb4_unicode_ci;
 ```
 
-数据库名称需要与 `template/springboot/src/main/resources/application-local.properties` 中的连接地址一致。
+本地 profile 当前使用的连接地址是
+`jdbc:mysql://localhost:3306/tinypro_db`，数据库名称需要与
+`template/springboot/src/main/resources/application-local.properties` 中的连接地址一致。
+如果修改了该配置中的数据库名，创建数据库和后续排查命令也要同步修改。
 
 #### 2. 启动 Redis
 
@@ -436,7 +439,7 @@ pnpm dev
 
 2. **无法连接 MySQL**
 
-   检查 MySQL 是否启动、`tinypro_db` 是否已创建，以及
+   检查 MySQL 是否启动、本地 profile 配置的数据库 `tinypro_db` 是否已创建，以及
    `MYSQL_USERNAME`、`MYSQL_PASSWORD` 是否正确。
 
 3. **无法连接 Redis**
