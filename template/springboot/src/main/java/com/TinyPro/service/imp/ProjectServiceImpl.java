@@ -23,6 +23,7 @@ import java.time.format.DateTimeParseException;
 import java.util.Collections;
 import java.util.List;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -110,7 +111,7 @@ public class ProjectServiceImpl implements ProjectService {
         try {
             saved = projectRepository.saveAndFlush(project);
         } catch (DataIntegrityViolationException exception) {
-            throw projectCodeConflict(projectCode, exception);
+            throw mapProjectCodeConflictOrRethrow(exception, projectCode);
         }
         return ApiResponse.success(ProjectVo.from(saved, List.of(), List.of()));
     }
@@ -139,7 +140,7 @@ public class ProjectServiceImpl implements ProjectService {
         try {
             projectRepository.saveAndFlush(project);
         } catch (DataIntegrityViolationException exception) {
-            throw projectCodeConflict(projectCode, exception);
+            throw mapProjectCodeConflictOrRethrow(exception, projectCode);
         }
         return ApiResponse.success(true);
     }
@@ -150,6 +151,32 @@ public class ProjectServiceImpl implements ProjectService {
                 "project.codeExists", HttpStatus.CONFLICT, projectCode);
         exception.initCause(cause);
         return exception;
+    }
+
+    private RuntimeException mapProjectCodeConflictOrRethrow(
+            DataIntegrityViolationException exception, String projectCode) {
+        if (isProjectCodeConstraintViolation(exception)) {
+            return projectCodeConflict(projectCode, exception);
+        }
+        return exception;
+    }
+
+    private boolean isProjectCodeConstraintViolation(Throwable exception) {
+        Throwable current = exception;
+        while (current != null) {
+            if (current instanceof org.hibernate.exception.ConstraintViolationException constraint
+                    && "uk_project_code".equalsIgnoreCase(constraint.getConstraintName())) {
+                return true;
+            }
+
+            String message = current.getMessage();
+            if (message != null
+                    && message.toLowerCase(Locale.ROOT).contains("uk_project_code")) {
+                return true;
+            }
+            current = current.getCause();
+        }
+        return false;
     }
 
     @Override
