@@ -237,6 +237,18 @@ const createLowcodeDesignerSync = (answers: ProjectInfo) => {
 };
 
 /**
+ * 复制 Agent 验证套件到生成项目根目录：
+ * Playwright 配置、DOM 示例用例、AGENTS.md、skills/tiny-pro-verify 验证技能。
+ */
+const createAgentVerifySync = (rootPath: string) => {
+  const verifyFrom = utils.getTemplatePath('verify');
+  copySync(verifyFrom, rootPath, {
+    filter: createTemplateCopyFilter(verifyFrom),
+  });
+  log.success('Agent 验证套件（Playwright / DOM）创建成功');
+};
+
+/**
  * 同步创建 monorepo 根目录配置文件
  * 无论是否集成服务端，生成项目统一由 pnpm workspace 管理：
  * name/package.json、name/pnpm-workspace.yaml、name/.gitignore
@@ -270,6 +282,7 @@ const createMonorepoRootSync = (answers: ProjectInfo) => {
     // 仅前端项目：vite + 8848 mock 服务并行启动，无需 mysql/redis
     scripts['start:mock'] = 'pnpm -C web run start:mock';
   }
+  scripts['test:e2e'] = 'playwright test';
   if (serverConfirm && serverFramework === ServerFrameworks.NestJs) {
     scripts['dev:backend'] = `pnpm -C ${ServerFrameworks.NestJs} run start:dev`;
   }
@@ -279,6 +292,9 @@ const createMonorepoRootSync = (answers: ProjectInfo) => {
     scripts,
     version: '1.0.0',
     private: true,
+    devDependencies: {
+      '@playwright/test': '^1.65.0',
+    },
     pnpm: {
       overrides: {
         // tiny-robot-chat 依赖 ^1.30.0；低版本 SDK 的 exports 不支持子路径
@@ -294,8 +310,18 @@ const createMonorepoRootSync = (answers: ProjectInfo) => {
 
   writeFileSync(
     path.join(rootPath, '.gitignore'),
-    ['node_modules', 'dist', '*.log', '.env', ''].join('\n')
+    [
+      'node_modules',
+      'dist',
+      '*.log',
+      '.env',
+      'playwright-report',
+      'test-results',
+      'blob-report',
+      '',
+    ].join('\n')
   );
+  createAgentVerifySync(rootPath);
   log.success(
     'monorepo 根目录配置（package.json / pnpm-workspace.yaml）创建成功'
   );
@@ -763,6 +789,13 @@ const printNextSteps = (answers: ProjectInfo, prefix: string) => {
     );
   }
 
+  console.log(
+    chalk.green(
+      `${chalk.yellow(
+        `$ cd ${name} && pnpm exec playwright install chromium && pnpm test:e2e`
+      )}  # 用 Playwright 校验页面 DOM`
+    )
+  );
   console.log(
     chalk.green(
       `${chalk.yellow(`$ ${prefix} help`)}          # 可查看当前套件的详细帮助`
