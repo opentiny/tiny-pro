@@ -52,12 +52,6 @@ const useUserStore = defineStore('user', {
   },
 
   actions: {
-    switchRoles() {
-      return new Promise((resolve) => {
-        this.role = this.role === 'user' ? 'admin' : 'user'
-        resolve(this.role)
-      })
-    },
     // Set user's information
     setInfo(partial: Partial<UserState>) {
       this.$patch(partial)

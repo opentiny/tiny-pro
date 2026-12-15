@@ -1,73 +1,69 @@
-# TinyPro of vue
+# TinyPro 前端
 
-## 说明
+本目录是 TinyPro 的 Vue 前端。`tiny init pro` 生成后，目录名为 `web`。默认构建工具是 Vite，初始化时也可以选 Webpack、Rspack 或 Farm。
 
-此项目为 tiny-toolkit-pro 套件初始化的 TinyPro 的 Vue 项目。
+Node.js 需要 `20.19+` 或 `22.12+`。npm 和 pnpm 都可以。在脚手架仓库里开发时，先在仓库根目录执行 `pnpm i`，不必在本目录单独安装。
 
-## 快速上手
-
-### 依赖安装
-
-请选择任何一个你喜欢的包管理工具进行安装, 这里使用的`npm`
+## 启动
 
 ```bash
 npm i
 ```
 
-### 启动开发环境（含 Mock）
-
-`npm start` 会同时启动 Mock 服务和前端开发服务，无需单独启动后端即可访问。
+只看页面、不连接后端：
 
 ```bash
 npm run start:mock
 ```
 
-启动成功后访问：[http://localhost:3031/](http://localhost:3031/)
+会同时启动 Mock（`http://127.0.0.1:8848`）和页面（[http://localhost:3031/](http://localhost:3031/)）。账号 `admin@no-reply.com` / `admin`。页面路径带前缀 `VITE_CONTEXT`，默认 `/vue-pro/`。
 
-### 连接真实后端
-
-若已启动 NestJS / Spring Boot 后端，可关闭 Mock，将接口代理到真实服务：
+连接已经启动的 Nest.js 或 Spring Boot（默认 `http://127.0.0.1:3000`）：
 
 ```bash
-npm run dev:full
+npm run dev
 ```
 
-### 单独启动 Mock 服务
+先启动后端，再执行这条命令。`dev` 把 `/api` 代理到后端，不会再开前端 Mock。单独启动 Mock 服务：`npm run mock`。
 
-如需单独启动 Mock 服务：
+选了 Webpack、Rspack 或 Farm 时，仍在本目录执行 `npm run start:mock` 和 `npm run build`，脚手架会改写这两个脚本。
 
-```bash
-npm run mock
-```
+## 目录
 
-## 目录结构
-
-```bash
-config              # 打包工具配置文件
-public
+```text
 src
-  api               # Api 管理
-  assets            # 静态资源
-  components        # 公用组件
-  config            # HWC 配置文件
-  directive         # 指令
-  hooks             # 可组合函数 https://cn.vuejs.org/guide/reusability/composables
-  layout            # 布局组件
-  locale            # 本地国际化词条 (例如登录页)
-  mock              # mock服务
-  router            # 路由
-  store             # 全局状态
-  types             # 通用类型
-  utils             # 通用工具
-  views             # 页面
-    ...
+  api          # 接口
+  assets
+  components   # 多页面共用
+  directive    # v-permission
+  hooks
+  layout       # 页面使用 general-layout
+  locale       # 本地文案
+  mock         # 8848 mock，以及静态部署用的浏览器 mock
+  router       # 业务菜单不写在这里，由后台下发
+  store
+  views        # 页面。单页组件放在该页目录下
 ```
 
-## 二次开发指南
+环境变量在 `dev.env`。TinyEditor 由 `VITE_TINY_EDITOR_ENABLED` 控制。集成 TinyRobot 后，在 `.env` 填写 `VITE_ALIYUN_DASHSCOPE_KEY` 或 `VITE_DEEPSEEK_API_KEY`。
 
-// WAITING FOR DOCUMENT DEPLOY
-// SHOULD LINK TO tiny-pro-front-dev-guideline.md
+## 新增页面
 
-## 遇到困难?
+侧边栏来自后台菜单。业务页面不要加到 `src/router/routes/modules`，该目录只登记 `meta.hidden` 的隐藏子页。
 
-加官方小助手微信 opentiny-official，加入技术交流群
+1. 在 `src/views/<page-name>/index.vue` 新建页面，使用 `general-layout`
+2. 在「系统管理 > 国际化管理」添加中英文词条
+3. 在「系统管理 > 查看菜单」登记组件路径，不要带 `src/views` 前缀
+4. 在「系统管理 > 查看角色」把菜单绑到角色
+
+连的是 Nest 且 `PREVIEW_MODE` 仍为 `true` 时，可以新建菜单，但不能把菜单绑到角色。绑定前改成 `false` 并重启后端。
+
+## 其他命令
+
+```bash
+npm run build      # 生产构建
+npm run lint       # ESLint
+npm run test:mock  # mock 与工具函数测试
+```
+
+遇到问题可以添加官方小助手微信 `opentiny-official`。

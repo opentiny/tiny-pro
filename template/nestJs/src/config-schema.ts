@@ -74,7 +74,7 @@ export type Configure = {
    * 设备数量限制, -1表示无限制
    */
   DEVICE_LIMIT:number;
-  // 是否启用演示模式, 如果设置为true, 则会拒绝所有的增加、修改、删除操作
+  // 为 true 时拒绝带 @Reject 的接口，不是所有写操作
   PREVIEW_MODE: boolean;
   /**
    * 是否启用SWAGGER
