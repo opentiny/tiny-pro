@@ -2,48 +2,31 @@
 title: "布局"
 ---
 
-<h1 id='layout'>布局</h1> 
+# 布局
 
----
-`TinyPro of Vue`为页面开发提供了布局组件，并在页面集成常见的布局模式，可快速调整页面的布局方式。
+业务页用 `general-layout`（`web/src/layout/general-layout.vue`）包住内容，并显示面包屑。整站框架在 `default-layout.vue`：顶栏、侧边菜单、页签和页脚。
 
+## 四种框架
 
-<h2 id='components'>布局组件</h2>
+`default-layout.vue` 里的 `myPattern` 由顶栏、菜单、页脚三个开关推导，默认是 `legend`（三个都打开）。
 
-```html
-<tiny-container>
-  <template #header>
-    <tiny-layout>
-      <!-- 头部区域 -->
-    </tiny-layout>
-  </template>
-  <template #aside>
-    <tiny-layout class="layout-sider">
-      <!-- 侧边栏区域 -->
-    </tiny-layout>
-  </template>
-  <tiny-layout class="layout-content">
-    <!-- 内容区域 -->
-  </tiny-layout>
-  <template #footer>
-    <tiny-layout>
-      <!-- 页脚区域 -->
-    </tiny-layout>
-  </template>
-</tiny-container>
-```
+| 取值 | 顶栏 | 侧边菜单 | 页脚 |
+| --- | --- | --- | --- |
+| `legend` | 显示 | 显示 | 显示 |
+| `simple` | 隐藏 | 显示 | 隐藏 |
+| `fashion` | 显示 | 显示 | 隐藏 |
+| `classic` | 显示 | 隐藏 | 显示 |
 
-<h2 id='adjust'>布局调整</h2>
+顶栏上的设置按钮用来打开全局设置。顶栏隐藏后，右下角的齿轮打开的是同一组设置。截图：
 
-- 修改`src/layout/default-layout.config.ts`属性信息文件，可修改页面的布局。
+![布局设置](/images/set.png)
 
-```ts
-  // 是否显示切换框架结构
-  const myPattern = ref('legend');
-```
+希望改动成为仓库里的默认值时，把复制出的配置写入 `web/src/config/settings.json`。`navbar`、`menu`、`footer` 等字段由 `src/store/modules/app` 读取。
 
-- 此外我们还提供了界面来展示多种布局的切换，通过选择不同的布局方式，你可以在线查看当前页面布局的切换效果。
+## 页签
 
-![layout.png](/images/set.png)
+菜单页面打开后进入页签栏。右键或页签菜单可以关闭当前、关闭其他、关闭左侧、关闭右侧、关闭全部。实现位于 `default-layout.vue`，页签列表在 `src/store/modules/tabs.ts`。
 
+## 页面内布局
 
+内容区需要分栏时，使用 TinyVue 的 `tiny-container` 和 `tiny-layout`，不要再引入另一套布局库。
