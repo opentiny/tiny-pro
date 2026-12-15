@@ -2,200 +2,44 @@
 title: "路由与菜单"
 ---
 
-<h1 id='menu'>路由和菜单</h1>
+# 路由和菜单
 
+登录之后，前端拿到当前角色的菜单树，由 `web/src/router/guard/menu.ts` 里的 `flushRouter` 挂到名为 `root` 的布局路由上。侧边栏显示的就是这棵菜单树。
 
----
-在用户使用应用程序时，Vue 的路由器能让用户从一个视图导航到另一个视图。
+菜单项里的 `component` 是相对于 `src/views` 的路径，例如 `list/search-table/index.vue`。文件不存在时，该菜单会打开内置的 404 页面。`url` 是路由路径，`locale` 是国际化词条 Key，`customIcon` 是 TinyVue 图标名，`order` 越大越靠上。
 
-<h2 id='function'>核心模块和功能</h2>
+因此，新增一个会出现在左侧的页面，应走 [新增页面](./newpage)：创建 `src/views` 下的组件，在「系统管理」里登记词条和菜单，再绑定到角色。不要把业务菜单写进 `src/router/routes/modules`。
 
-- ### 导航
+## 静态路由只保留框架页面
 
-  在`src/router/routes/modules`中根据你的路由进行配置。
+`src/router/constant.ts` 注册这些路由：
 
-- ### 路由管理
+- `/` 重定向到登录页
+- 登录页，`requiresAuth` 为 `false`
+- 名为 `root` 的布局容器，业务菜单作为它的子路由动态挂上
+- 预览页、重定向页
+- 兜底 404，避免菜单还没返回时出现找不到路由的报错
 
-  - **1.主路由**  
-    在`src/router/index`中进行配置。
+页面地址都带 `import.meta.env.VITE_CONTEXT`，默认 `/vue-pro/`。
 
-  - **2.页面路由**  
-    在`src/router/routes/modules`中进行配置。
+## 隐藏子页面
 
+`src/router/routes/modules/*.ts` 仍会被加载，但只有 `meta.hidden: true` 的子路由会通过 `registerHiddenSubRoutes` 挂到已经存在的菜单路由下。富文本的创作页、协同页用的就是这种方式：它们不出现在侧边栏，只能从菜单页内部跳转。
 
-- ### 面包屑
+新增普通页面时，不要往这些文件里加侧边栏项。模块文件里其余未标记 `hidden` 的路由不会成为侧边栏。
 
-  可以参考`src/compoments/breadcrumb`中进行配置。
+## 页签
 
-<h2 id='导航'>导航</h2>
+打开的菜单会出现在顶栏页签中。页签上可以关闭当前、关闭其他、关闭左侧、关闭右侧和关闭全部。状态在 Pinia 的 `tabs` 模块。
 
-导航的相关内容可以在`src/router/routes/modules`中进行修改。
-`menu`数据格式如下所示：
+## 面包屑
 
-```ts
-export default {
-  path: 'form',
-  name: 'Form',
-  id: 'Form',
-  label: 'Form',
-  component: () => import('@/views/form/index.vue'),
-  meta: {
-    locale: 'menu.form',
-    icon: 'icon-settings',
-    requiresAuth: true,
-    order: 3,
-  },
-  children: [
-    {
-      path: 'base',
-      name: 'Base',
-      id: 'Base',
-      label: 'Base',
-      component: () => import('@/views/form/base/index.vue'),
-      meta: {
-        locale: 'menu.form.base',
-        requiresAuth: true,
-        roles: ['admin'],
-      },
-    },
-    {
-      path: 'step',
-      name: 'Step',
-      id: 'Step',
-      label: 'Step',
-      component: () => import('@/views/form/step/index.vue'),
-      meta: {
-        locale: 'menu.form.step',
-        requiresAuth: true,
-        roles: ['admin'],
-      },
-    },
-  ],
-};
-
-```
-
-`注意：在国际化文件中补充对应的修改内容`
-
-<h2 id='icon'>在导航中使用<code>TinyVue</code>的图标</h2>
-
-> 在`menu.ts`中为配置项`menuIcon`传入`TinyVue`Icon 组件的对应图标名称即可。
-
-<h2 id='router'>路由</h2>
-
-项目中的路由分为主路由、页面路由详细配置如下：  
-主路由的配置文件在`src/router/index`
-
-```ts
-const router = createRouter({
-  history: createWebHistory(),
-  routes: [
-    {
-      path: '/',
-      redirect: import.meta.env.VITE_CONTEXT + 'login',
-    },
-    {
-      path: '/' + import.meta.env.VITE_CONTEXT,
-      redirect: import.meta.env.VITE_CONTEXT + 'board/work',
-    },
-    {
-      path: import.meta.env.VITE_CONTEXT + 'login',
-      name: 'login',
-      component: () => import('@/views/login/index.vue'),
-      meta: {
-        requiresAuth: false,
-      },
-    },
-    {
-      name: 'root',
-      path: import.meta.env.VITE_CONTEXT,
-      component: DefaultLayout,
-      children: appRoutes,
-    },
-    {
-      path: import.meta.env.VITE_CONTEXT + ':pathMatch(.*)*',
-      name: 'notFound',
-      component: () => import('@/views/not-found/index.vue'),
-    },
-  ],
-});
-
-export default router;
-
-```
-
-页面路由的配置文件`src/router/routes/modules`格式为：
-
-```ts
-export default {
-  path: 'form',
-  name: 'Form',
-  id: 'Form',
-  label: 'Form',
-  component: () => import('@/views/form/index.vue'),
-  meta: {
-    locale: 'menu.form',
-    icon: 'icon-settings',
-    requiresAuth: true,
-    order: 3,
-  },
-  children: [
-    {
-      path: 'base',
-      name: 'Base',
-      id: 'Base',
-      label: 'Base',
-      component: () => import('@/views/form/base/index.vue'),
-      meta: {
-        locale: 'menu.form.base',
-        requiresAuth: true,
-        roles: ['admin'],
-      },
-    },
-    {
-      path: 'step',
-      name: 'Step',
-      id: 'Step',
-      label: 'Step',
-      component: () => import('@/views/form/step/index.vue'),
-      meta: {
-        locale: 'menu.form.step',
-        requiresAuth: true,
-        roles: ['admin'],
-      },
-    },
-  ],
-};
-```
-
-
-<h2 id='breadcrumb'>面包屑</h2>
-
-通过 Breadcrumb 面包屑组件`tiny-breadcrumb`实现，面包屑组件除最后一级外，其余几级一般都为可跳转的链接，链接地址可以通过 href 属性设置; 用户也可通过添加事件，实现业务逻辑, 如下所示：
+页面使用 `general-layout`，通过 `breadcrumb` 传入词条 Key：
 
 ```html
-  <tiny-breadcrumb class="container-breadcrumb">
-    <tiny-breadcrumb-item v-for="item in items" :key="item">
-      {{ $t(item) }}
-    </tiny-breadcrumb-item>
-  </tiny-breadcrumb>
+<general-layout :breadcrumb="['test::page::title']">
+  <!-- 页面内容 -->
+</general-layout>
 ```
 
-对应的 ts 文件：
-
-```ts
-  import { PropType } from 'vue';
-  import {
-    Breadcrumb as TinyBreadcrumb,
-    BreadcrumbItem as TinyBreadcrumbItem,
-  } from '@opentiny/vue';
-
-  defineProps({
-    items: {
-      type: Array as PropType<string[]>,
-      default() {
-        return [];
-      },
-    },
-  });
-```
+`src/components/breadcrumb` 用 `tiny-breadcrumb` 渲染这些 Key。词条来自后台国际化数据，本地 `src/locale` 只作为兜底。

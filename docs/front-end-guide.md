@@ -6,7 +6,9 @@ title: "前端指南"
 
 ---
 
-在阅读本文时，我们假设您已经学习过了Vue3. 在开始二次开发前, 我们需要先启动`tiny-pro`后端. 请参阅[TinyPro 快速上手](/quick-start)
+本文假定你已经了解 Vue 3。示例是 `tiny init pro` 生成的项目，前端在 `web` 目录。可以先按 [快速上手](./quick-start) 用 `pnpm start:mock` 只看页面。要把新菜单绑到角色并保存下来，再启动 Nest.js 或 Spring Boot。
+
+用 Nest 跟着做时，先把 `PREVIEW_MODE` 改为 `false` 再重启。默认值 `true` 会拒绝绑定菜单，也会拒绝修改或删除已有的菜单、权限和用户。新建词条、菜单、角色和权限仍然可以保存。
 
 ## 页面开发
 
@@ -66,7 +68,7 @@ web
 
 点击 `系统管理 > 查看角色` 来到角色管理页面
 
-点击`绑定菜单`按钮，本实例将菜单绑定到了`admin`用户。勾选`测试页面`后，单击`确认修改`按钮(右下角)后，在左侧菜单便会出现测试页面菜单项
+点击`绑定菜单`按钮，本实例将菜单绑定到了 `admin` 角色。勾选`测试页面`后，单击`确认修改`按钮后，在左侧菜单便会出现测试页面菜单项。这一步会更新角色，Nest 在 `PREVIEW_MODE=true` 时会拒绝。
 
 ![左侧菜单出现中文测试页面](/images/左侧测试页面%20-%20中文.png)
 
@@ -190,18 +192,24 @@ const userName = computed(() => userStore.name);
 
 ## 环境变量
 
-所有的环境变量应当以`VITE_`作为前缀. 例如 `VITE_XXX`
+环境变量以 `VITE_` 为前缀，主要写在 `web/dev.env`。协作编辑地址写在 `web/.env`。
 
-|名称|类型|简介|状态
-|:--|:--|:--|:--:|
-|VITE_CONTEXT|String|路由前缀|启用中
-|VITE_BASE_API|String|axios请求api时所携带的前缀, 主要用于解决浏览器跨域问题.|启用中
-|VITE_SERVER_HOST|String|开发时, Vite反代到哪个后端|启用中
-|VITE_MOCK_HOST|String|Mock服务|废弃
-|VITE_USE_MOCK|Boolean|是否启用Mock服务|启用中
-|VITE_MOCK_IGNORE|String|使用英文逗号分隔, 标明哪些api不被mock|启用中
-|VITE_MOCK_SERVER_HOST|String|追加在`VITE_BASE_API`后面, Mock服务被集成到了后端,以`${VITE_BASE_API}${VITE_MOCK_SERVER_HOST}`开头的请求都会被发送到后端的mock服务|启用中
-|VITE_OUT_DIR|String|产物最终输出位置, 相对于命令执行目录|启用中
+| 名称 | 说明 |
+| --- | --- |
+| `VITE_CONTEXT` | 路由前缀，默认 `/vue-pro/` |
+| `VITE_BASE_API` | 接口前缀，默认 `/api` |
+| `VITE_SERVER_HOST` | 开发时代理的后端地址，默认 `http://127.0.0.1:3000` |
+| `VITE_USE_MOCK` | `true` 时请求发到前端 mock（8848）。连接真实后端或 Nest mock 时为 `false` |
+| `VITE_MOCK_HOST` | 前端 mock 地址，默认 `http://127.0.0.1:8848` |
+| `VITE_MOCK_IGNORE` | 英文逗号分隔的完整 URL。命中后只把前缀改写成 `/api/v1`，不会单独换一台服务器。示例里的 `/api/user/login` 已对不上当前登录地址 `/api/auth/login` |
+| `VITE_MOCK_SERVER_HOST` | 后端 mock 路径片段，默认 `/mock` |
+| `VITE_MOCK_LOGIN_ENABLED` | 仅前端项目为 `true`，登录不请求后端 |
+| `VITE_TINY_EDITOR_ENABLED` | 是否启用 TinyEditor 富文本 |
+| `VITE_LOWCODE_DESIGNER_ENABLED` | 是否显示低代码设计器入口 |
+| `VITE_LOWCODE_DESIGNER_URL` | 设计器地址，开发环境默认 `http://localhost:8090` |
+| `VITE_COLLAB_WEBSOCKET_URL` | 协同编辑 WebSocket。留空时使用公共演示服务，不要用于正式文档 |
+| `VITE_OUT_DIR` | 构建产物目录，相对于执行命令时的目录 |
+| `VITE_ALIYUN_DASHSCOPE_KEY` / `VITE_DEEPSEEK_API_KEY` | 集成 TinyRobot 后，在 `web/.env` 中填写其一 |
 
 
 ## 常见问题

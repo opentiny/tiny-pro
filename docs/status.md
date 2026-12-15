@@ -2,73 +2,40 @@
 title: "状态管理"
 ---
 
-<h1 id='status'>状态管理</h1>
+# 状态管理
 
----
-
-`TinyPro of Vue`通过在`src/store`的文件，引入`Pinia`来实现状态管理。
-
-<h2 id='work'>准备工作</h2>
-
-<h3 id='install'>安装依赖</h3>
+前端使用 Pinia 4。入口在 `web/src/store/index.ts`，`main.ts` 里通过 `app.use(store)` 注册。
 
 ```ts
-npm install pinia -S
+import { createPinia } from 'pinia'
+import useAppStore from './modules/app'
+import useTabBarStore from './modules/tab-bar'
+import { useTabStore } from './modules/tabs'
+import useUserStore from './modules/user'
+
+const pinia = createPinia()
+
+export { useAppStore, useTabBarStore, useTabStore, useUserStore }
+export default pinia
 ```
 
-<h3 id='main'>main中注册</h3>
+| 模块 | 文件 | 存放的内容 |
+| --- | --- | --- |
+| `app` | `store/modules/app` | 布局开关、主题名、全局设置是否打开。默认值来自 `src/config/settings.json` |
+| `user` | `store/modules/user` | 登录用户、姓名、权限 |
+| `tab-bar` / `tabs` | `store/modules/tab-bar`、`store/modules/tabs` | 已打开的页签 |
+| 菜单 | `store/modules/router.ts` | 后端返回的菜单树 |
+| 语言 | `store/modules/locales.ts` | 当前语言相关数据 |
+
+在页面中：
 
 ```ts
-import { createApp } from 'vue';
-import globalComponents from '@/components';
-import router from './router';
-import store from './store';
-import i18n from './locale';
-import directive from './directive';
-import { setupProdMockServer } from './mockProdServer';
-import './mock';
-import App from './App.vue';
-import '@/api/interceptor';
-import '@/assets/style/global.less';
+import { useAppStore, useUserStore } from '@/store'
 
-setupProdMockServer();
+const appStore = useAppStore()
+const userStore = useUserStore()
 
-const app = createApp(App);
-
-app.use(router);
-app.use(store);
-app.use(i18n({ locale: 'zhCN' }));
-app.use(globalComponents);
-app.use(directive);
-
-app.mount('#app');
+appStore.updateSettings({ navbar: true, footer: true })
 ```
 
-<h3 id='store'>建立store</h3>
-
-```ts
-import { createPinia } from 'pinia';
-import useAppStore from './modules/app';
-import useUserStore from './modules/user';
-import useTabBarStore from './modules/tab-bar';
-
-const pinia = createPinia();
-
-export { useAppStore, useUserStore, useTabBarStore };
-export default pinia;
-```
-
-<h2 id='project'>项目中使用</h2>
-
-<h3 id='inject'>在使用页面中引入你的store</h3>
-
-```ts
- import { useAppStore } from '@/store';
- const appStore = useAppStore();
-```
-
-<h3 id='action'>调用store中的action方法</h3>
-
-```ts
-appStore.updateSettings({ navbar: true, footer: true });
-```
+登录态的 token 不放在 Pinia 里持久化，读写函数在 `src/utils/auth.ts`。菜单列表在路由守卫里拉取，不要在页面启动时再请求一次完整菜单树。

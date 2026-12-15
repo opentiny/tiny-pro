@@ -63,7 +63,7 @@ function changeLan() {
   lan.value = !lan.value
 }
 function help() {
-  window.open('https://opentiny.design/vue-pro/docs/start', '_blank', 'noopener,noreferrer')
+  window.open('https://docs.opentiny.design/tiny-pro/guide/start', '_blank', 'noopener,noreferrer')
 }
 
 // 设置页面显示

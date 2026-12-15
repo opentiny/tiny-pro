@@ -155,9 +155,8 @@ export class AppModule implements OnModuleInit,NestModule {
     }
     const IS_PREVIEW_MOD = this.cfg.get('PREVIEW_MODE');
     if (IS_PREVIEW_MOD) {
-      Logger.warn('You are currently in demonstration mode. All additions, deletions, and modifications request will be rejected');
-      Logger.warn('If you want to disable the demo mode, please set the `PREVIEW_MODE` environment variable to `false`')
-      Logger.warn('Alternatively, you can create an `.env` file and set `PREVIEV_MODE` to `false`')
+      Logger.warn('You are currently in demonstration mode. Handlers marked with @Reject will be rejected');
+      Logger.warn('If you want to disable the demo mode, please set `PREVIEW_MODE` to `false` in `.env` and restart')
     }
     const redis = this.redis.getRedis();
     if (await this.isInstalled(redis)){
