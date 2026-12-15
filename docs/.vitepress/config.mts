@@ -2,6 +2,7 @@ import { defineConfig } from 'vitepress'
 
 const zhSidebar = [
   { text: '总览', link: '/start' },
+  { text: '更新日志', link: '/changelog' },
   { text: '快速上手', link: '/quick-start' },
   { text: '后端指南', link: '/back-end-guide' },
   { text: '前端指南', link: '/front-end-guide' },

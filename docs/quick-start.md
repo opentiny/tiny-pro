@@ -4,292 +4,149 @@ title: "快速上手"
 
 # 快速上手
 
----
+本文说明 `tiny init pro` 生成出来的项目怎么跑起来。安装、选项和常用命令的总览见仓库根目录 [README.md](../README.md)。在本仓库里改模板时，前端源码在 `template/tinyvue`（生成后为 `web`），Nest.js 在 `template/nestJs`，Spring Boot 在 `template/springboot`。
 
-## 环境准备
+## 环境
 
-请确保您安装了`nodejs`, `npm`, `tiny-cli`
+- Node.js `^20.19.0` 或 `>=22.12.0`
+- npm，或 pnpm
+- TinyCLI：`npm install @opentiny/cli -g`
 
 ```bash
 tiny init pro
 ```
 
-运行上述代码后按照提示输入配置
+推荐的首次体验：项目名称随意，服务端选「仅生成前端项目」，构建工具选 Vite，额外功能先不选。这样不需要 MySQL 和 Redis。
 
-```
-? 请输入项目名称： tiny-pro
-? 请输入项目描述： 基于TinyPro套件创建的中后台系统
-* 请选择您希望使用的客户端技术栈： vue
-* 请选择您希望使用的服务端技术栈： Nest.js
-* 请选择你想要的构建工具:  Vite
-* 请确保已安装数据库服务（参考文档
-https://www.opentiny.design/tiny-cli/docs/toolkits/pro#database）：
-已完成数据库服务安装，开始配置
+选了 Nest.js 或 Spring Boot 并选择「已完成数据库服务安装」时，会继续询问：
+
+```text
+* 请输入Redis地址： localhost
+* 请输入Redis端口： 6379
 * 请选择数据库类型： MySql
 * 请输入数据库地址： localhost
 * 请输入数据库端口： 3306
-* 请输入数据库名称： ospp-nest
+* 请输入数据库名称：
 * 请输入登录用户名： root
-* 请输入密码： [hidden]
+* 请输入密码：
 ```
 
-初始化完成后，项目结构应该为
+数据库名称没有默认值，需要自己填写。Nest 模板示例库名是 `demo_tiny_pro`，Spring Boot 示例库名是 `tinypro_db`。库需要事先建好，并且是空库。
 
-```
-tiny-pro
-  nestJs    # 后端服务
-  web       # 前端服务
-```
-
-## 后端启动
-
-后端服务支持`docker启动`与`命令启动`， 执行操作前请先确保所处位置为`tiny-pro/nestJs`
-
-### Docker启动
-
-> 如果是 Windows 用户, 请您确保 `Docker Desktop` 已经启动
-
-在运行`docker compose up -d`之前，请先修改`.env`环境变量文件，示例如下
-
-```properties
-#  数据库IP
-DATABASE_HOST = 'localhost'
-#  数据库端口
-DATABASE_PORT = 3306
-#  数据库用户
-DATABASE_USERNAME = 'root'
-#  数据库密码
-DATABASE_PASSWORD = 'root'
-#  数据库名称 (确保数据库存在)
-DATABASE_NAME = 'demo_tiny_pro'
-#  是否强制同步数据库 (线上建议关闭)
-DATABASE_SYNCHRONIZE = true
-#  是否自动加载Entry (建议设置为true)
-DATABASE_AUTOLOADENTITIES = true
-#  jwt盐（仅限本地开发。请为每个环境单独生成随机字符串，不要复用示例值）
-AUTH_SECRET = 'dev-only-change-me'
-#  AccessToken默认过期时间
-REDIS_SECONDS = 7200
-#  Redis IP
-REDIS_HOST = 'localhost'
-#  Redis 端口
-REDIS_PORT = 6379
-#  JwT过期时间 (已废弃)
-EXPIRES_IN = '2h'
-#  分页默认起始页码数
-PAGINATION_PAGE = 1
-#  分页默认起始大小
-PAGINATION_LIMIT = 10
-#  api接口全局前缀
-GLOBAL_PREFIX = '/'
-#  mock接口glob表达式
-MOCK_REGEX = '/mock'
-#  refreshToken过期时间
-REFRESH_TOKEN_TTL = 604800000
-#  最大会话数, -1表示不限制
-DEVICE_LIMIT=1
-#  是否启用演示模式, 如果设置为true, 则会拒绝所有的增加、修改、删除操作
-PREVIEW_MODE=true
-#  Swagger文档标题
-SWAGGER_TITLE="Tiny Pro"
-#  Swagger文档简介
-SWAGGER_DESC="开箱即用的中后台模板"
-#  Swagger文档版本
-SWAGGER_VERSION="1.0.0"
-
-```
-
-修改完`.env`文件后，请执行`docker compose up -d`
-
-
-当执行`docker ps`中`STATUS`列均为`Up`时，表示后端启动成功
-
-```
-CONTAINER ID   IMAGE         COMMAND                  CREATED          STATUS          PORTS                               NAMES
-b76f3ebebe81   nestjs-back   "docker-entrypoint.s…"   12 minutes ago   Up 11 minutes   0.0.0.0:3000->3000/tcp              nestjs-back-1
-32ae9982b96a   redis         "docker-entrypoint.s…"   12 minutes ago   Up 12 minutes   0.0.0.0:6379->6379/tcp              nestjs-redis-1
-94f3b55b7b2b   mysql:8       "docker-entrypoint.s…"   12 minutes ago   Up 12 minutes   0.0.0.0:3306->3306/tcp, 33060/tcp   nestjs-mysql-1
-```
-
-### 命令启动
-
-#### 依赖安装
+## 只生成前端
 
 ```bash
-npm i
+cd tiny-pro
+pnpm i
+pnpm start:mock
 ```
 
-#### 环境准备
-
-#### 安装MySQL
-
-请参考[MySQL 8.0安装](https://dev.mysql.com/doc/mysql-installation-excerpt/8.0/en/windows-installation.html)
-
-#### 安装Redis服务
-
-请参考[Redis 官方手册](https://redis.io/docs/latest/operate/oss_and_stack/install/install-redis/install-redis-on-windows/)
-
-请确保您的机器已经安装了`Mysql`与`Redis`服务。接下来，我们需要配置`.env`环境变量文件。`.env`文件示例如下
-
-```properties
-#  数据库IP
-DATABASE_HOST = 'localhost'
-#  数据库端口
-DATABASE_PORT = 3306
-#  数据库用户
-DATABASE_USERNAME = 'root'
-#  数据库密码
-DATABASE_PASSWORD = 'root'
-#  数据库名称 (确保数据库存在)
-DATABASE_NAME = 'demo_tiny_pro'
-#  是否强制同步数据库 (线上建议关闭)
-DATABASE_SYNCHRONIZE = true
-#  是否自动加载Entry (建议设置为true)
-DATABASE_AUTOLOADENTITIES = true
-#  jwt盐（仅限本地开发。请为每个环境单独生成随机字符串，不要复用示例值）
-AUTH_SECRET = 'dev-only-change-me'
-#  AccessToken默认过期时间
-REDIS_SECONDS = 7200
-#  Redis IP
-REDIS_HOST = 'localhost'
-#  Redis 端口
-REDIS_PORT = 6379
-#  JwT过期时间 (已废弃)
-EXPIRES_IN = '2h'
-#  分页默认起始页码数
-PAGINATION_PAGE = 1
-#  分页默认起始大小
-PAGINATION_LIMIT = 10
-#  api接口全局前缀
-GLOBAL_PREFIX = '/'
-#  mock接口glob表达式
-MOCK_REGEX = '/mock'
-#  refreshToken过期时间
-REFRESH_TOKEN_TTL = 604800000
-#  最大会话数, -1表示不限制
-DEVICE_LIMIT=1
-#  是否启用演示模式, 如果设置为true, 则会拒绝所有的增加、修改、删除操作
-PREVIEW_MODE=true
-#  Swagger文档标题
-SWAGGER_TITLE="Tiny Pro"
-#  Swagger文档简介
-SWAGGER_DESC="开箱即用的中后台模板"
-#  Swagger文档版本
-SWAGGER_VERSION="1.0.0"
-```
-
-#### 启动项目
-
-在启动项目前请您做好如下检查
-
-- [ ] MySQL服务可以正常访问
-- [ ] Redis服务可以正常访问
-- [ ] MySQL中存在`.env`文件中`DATABASE_NAME`字段定义的数据库，且该数据库为空
-- [ ] 您已经运行了 `node migrate.js` 命令且出现了 `Now you can safely launched the project` 字样。
-- [ ] `.env`文件中`DATABASE_SYNCHRONIZE`为`false`
-- [ ] `tiny-pro`后端依赖已经安装
-
-完成上述检查后，您可以在`tiny-pro/nestJs`下执行`npm run start`.
-
-```
-LOG [NestApplication] Nest application successfully started +11ms
-Application is running on: http://[::1]:3000
-```
-
-当出现上述文本时候即为后端启动成功。
-
-## 前端启动
-
-### 依赖安装
+npm：
 
 ```bash
-cd tiny-pro/web
-npm i
+cd tiny-pro
+npm install
+npm run start:mock
 ```
 
-### 项目启动
+这条命令会同时启动：
 
-在项目启动前，请您确保后端服务已经启动成功，且可以正常访问。我们列出了一个启动前检查清单，您可以对照检查清单来进行启动前检查
+- Mock 服务：`http://127.0.0.1:8848`
+- 前端：`http://localhost:3031/`
 
-- [ ] 后端服务启动成功
-- [ ] 前端依赖安装完成
-- [ ] `npm run mock`启动mock服务
+页面地址带上下文前缀 `VITE_CONTEXT`，默认是 `/vue-pro/`。打开根地址会转到登录页。账号 `admin@no-reply.com`，密码 `admin`。
 
-上述列表全部检查完成后，运行 `npm run start` 即可启动前端服务，浏览器会自行打开项目，当出现下图时则代表启动成功。
+只生成前端时，`VITE_MOCK_LOGIN_ENABLED=true`。登录在浏览器里签发 token，不请求 `/api/auth/login`。菜单和页面数据仍由 8848 的 mock 服务提供。
 
-![启动成功](/images/tiny-pro-show.png)
+## 集成 Nest.js
 
-## 前端打包
+在项目根目录安装依赖：`pnpm i` 或 `npm install`。
 
-对于前端项目打包，只需要执行`npm run build`即可
+### 不连接数据库
 
-## 后端打包
+```bash
+# 终端 1
+pnpm nest:mock
 
-### 命令打包
+# 终端 2
+pnpm dev
+```
 
-运行`npm run build`即可
+`nest:mock` 等价于在 `nestJs` 目录执行 `npm run start:mock`，环境变量 `MOCK_MODE=true`。登录、用户、角色、菜单、国际化和演示接口都读 `nestJs/src/mock/data/`。改这些 TypeScript 文件后，监听进程会重新编译并重启。接口运行时改过的数据只在内存里，重启后以文件内容为准。
 
-### docker打包
+前端此时应使用 `pnpm dev`，而不是 `pnpm start:mock`。`dev` 把 `/api` 代理到 `http://127.0.0.1:3000`。
 
-> 这里只阐述默认 tiny-pro 后端打包，如果您进行了修改(例如增加了某些node-gyp依赖，请修改`dockerfile`手动安装`node-gyp`系统级前置依赖)
+### 连接 MySQL 和 Redis
 
-在 Dockerfile 所在目录运行 `docker build -t tinypro:latest .` 即可
+1. 创建 `.env` 里 `DATABASE_NAME` 对应的空数据库。脚手架写入的 `.env` 中 `DATABASE_SYNCHRONIZE` 为 `false`。本地想让 TypeORM 按实体建表时，把该项改为 `true`，并且确认 `DATABASE_HOST` 指向本机。线上不要打开自动同步。
+2. 确认 Redis 可访问：`redis-cli ping` 返回 `PONG`。
+3. 启动：
 
-## 遇到困难?
+```bash
+# 终端 1，在项目根目录
+pnpm dev:backend
 
-加官方小助手微信 opentiny-official，加入技术交流群
+# 终端 2
+pnpm dev
+```
 
-## 迁移
+`dev:backend` 等价于在 `nestJs` 目录执行 `npm run start:dev`。看到 `Nest application successfully started` 和 `Application is running on: http://[::1]:3000` 即表示后端已启动。
 
-### 从 1.x 迁移
+首次启动会写入菜单、角色、权限和管理员。Redis 里已有 `FLAG:INSTALL` 时会跳过初始化。需要重新初始化时，在 Redis 执行 `DEL FLAG:INSTALL`，并换一个空库。
 
-从 2.0 开始, TinyPro For Nest.js 使用Redis存储安装Flag文件, 如果您使用过 1.0 版本请按照以下检查单进行迁移
+Swagger 默认关闭。在 `.env` 中设置 `ENABLE_SWAGGER=true` 后重启，访问 `http://localhost:3000/api`。
 
-- [ ] Redis 服务可用
-- [ ] 切换到TinyPro部署的数据库并执行 `flushdb` 或手动清空
-- [ ] 执行 `SET FLAG:INSTALL 1`
+### Docker
 
+在 `nestJs` 目录执行 `docker compose up -d`。`.env` 中的数据库名、账号需要和 Compose 里的 MySQL 环境变量一致；容器内的数据库主机名是 `mysql`，Redis 主机名是 `redis`。Windows 上请先启动 Docker Desktop。
+
+`docker ps` 中业务、MySQL、Redis 的状态都为 `Up` 后，再在项目根目录执行 `pnpm dev` 启动前端。
+
+## 集成 Spring Boot
+
+Spring Boot 不参与 npm 工作区。在 `springboot` 目录：
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=local
+```
+
+本地需要 JDK 17、Maven 3.9+、MySQL 和 Redis。脚手架会把数据库地址写入 `src/main/resources/application-local.properties`。用 Docker 时：
+
+```bash
+cd springboot
+docker compose up -d --build
+```
+
+健康检查：`curl http://localhost:3000/healthCheck`，正常返回 `success`。前端仍在项目根目录执行 `pnpm dev`。本地联调保持 `GLOBAL_PREFIX=/`，前端会去掉 `/api` 前缀再转发。细节、Flyway 和环境变量见 [后端指南](./back-end-guide)。
+
+## 构建工具和可选功能
+
+构建工具在初始化时选定，默认 Vite。Vite 使用上面的 `dev` 和 `start:mock`。
+
+选 Webpack、Rspack 或 Farm 时，脚手架会改写 `web/package.json` 里的 `start:mock` 和 `build`，并删除其他构建配置。此时在 `web` 目录执行 `npm run start:mock` 启动开发服务，执行 `npm run build` 打包。不要再使用仍指向 Vite 的 `dev` 脚本。
+
+| 功能 | 初始化后如何使用 |
+| --- | --- |
+| TinyEditor | `web/dev.env` 中 `VITE_TINY_EDITOR_ENABLED=true` 时，表单里的富文本页可用 |
+| TinyRobot | 布局中会出现对话组件。在 `web/.env` 填写 `VITE_ALIYUN_DASHSCOPE_KEY` 或 `VITE_DEEPSEEK_API_KEY` |
+| 低代码设计器 | `cd lowcode-designer && pnpm dev`，默认 `http://localhost:8090`。前端用 `VITE_LOWCODE_DESIGNER_URL` 指向它 |
+
+## 打包
+
+前端在 `web` 目录执行 `pnpm build`。Nest 在 `nestJs` 目录执行 `npm run build`，或在该目录用 `docker build -t tinypro:latest .`。Spring Boot 在 `springboot` 目录执行 `mvn clean package -DskipTests`。
 
 ## 常见问题
 
-### 后端docker启动时出现 `Error response from daemon: Ports are not available: exposing port TCP 0.0.0.0:3306 -> 0.0.0.0:0: listen tcp 0.0.0.0:3306: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.`
+**绑定菜单被拒绝。** Nest 默认打开演示模式（`PREVIEW_MODE=true`），「绑定菜单」这类写操作会被拒绝。把该项改为 `false` 并重启后再绑定。新建菜单和词条不受影响。Spring Boot 用的是另一个开关 `REJECT_START`，默认关闭，不会拒绝这些操作。
 
-这是因为宿主机的某些应用占用了`3306`端口。若使用 Compose 管理 MySQL，请停止占用该端口的宿主机服务后重新执行 `docker compose up -d`；若使用宿主机 MySQL，请修改 Compose 配置，避免容器也发布 `3306` 端口。
+**提示 Lock file exists，或想重新灌入初始菜单和账号。** 当前版本把「已经安装过」记在 Redis 的 `FLAG:INSTALL`。执行 `DEL FLAG:INSTALL`，并换一个空库后再启动。更早的版本是删除 `dist/lock`。
 
-### 后端使用`docker compose up -d`启动时候，出现I/O timeout错误
+**Docker 报 3306 端口已被占用。** 本机 MySQL 已经监听了 3306。停掉本机服务，或改掉 Compose 对外发布的端口。
 
-这主要是因为网络问题，您可以手动执行下述命令
+**Docker 拉取镜像超时。** 先执行 `docker pull node:alpine` 和 `docker pull node:lts`，再 `docker compose up -d`。
 
-```
-docker pull node:alpine
-docker pull node:lts
-```
+**前端跨域。** 开发环境改对应构建工具的代理。Vite 在 `web/config/vite.config.dev.ts` 的 `server.proxy`。
 
-输入完上述命令后再次执行`docker compose up -d`即可。
+**刷新后 404。** 生产环境需要把前端路由回退到入口页，见 [Vue Router 的服务器配置说明](https://router.vuejs.org/guide/essentials/history-mode.html#Example-Server-Configurations)。
 
-
-### 提示 `Lock file exists, if you want init agin, please remove dist or dist/lock`
-
-- 对于 `1.x` 用户来说可以直接删除 `dist/lock` 文件夹.
-- 对于 `2.x` 用户来说可以在redis中执行 `DEL FLAG:INSTALL`
-
-### docker 部署时数据库超时
-
-在新版本中我们加入了 `wait4x` 来检查 `mysql` 容器情况。但这并不能完全避免因为 `mysql` 启动过慢而导致的容器启动失败。在业务容器中我们设定的轮询时间为2s, 最多等待60s. 如果超时请按照如下检查表逐一排查
-
-1. MySQL容器是否启动成功?
-2. MySQL容器是否初始化成功?
-3. 业务容器环境变量是否正确?
-
-
-### 前端跨域问题如何解决
-
-对于开发环境来说，可以直接修改`dev-server`的`proxy`. 例如`vite`工具的`server.proxy`
-
-### 代码无法提交
-
-您可以选择移除husky或根据[Angular 规范](https://zj-git-guide.readthedocs.io/zh-cn/latest/message/Angular%E6%8F%90%E4%BA%A4%E4%BF%A1%E6%81%AF%E8%A7%84%E8%8C%83/)书写commit信息
-
-### 页面部署后刷新404
-
-请移步[Vue Router服务器部署指南](https://router.vuejs.org/guide/essentials/history-mode.html#Example-Server-Configurations)
+遇到问题可以添加官方小助手微信 `opentiny-official`。
