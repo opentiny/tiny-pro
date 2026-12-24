@@ -106,7 +106,7 @@
   "devDependencies": {
     "@bitjson/npm-scripts-info": "^1.0.0",
     "@istanbuljs/nyc-config-typescript": "^1.0.2",
-    "@playwright/test": "^1.55.0",
+    "@playwright/test": "^1.65.0",
     "@types/fs-extra": "^11.0.4",
     "@types/inquirer": "^9.0.3",
     "@types/node": "^14.18.63",

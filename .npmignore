@@ -18,6 +18,7 @@ coverage
 !template/**/tsconfig.json
 !template/**/tsconfig.module.json
 !template/**/tslint.json
+!template/verify/**
 node_modules
 package-lock.json
 pnpm-lock.yaml
