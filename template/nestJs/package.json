@@ -4,7 +4,7 @@
   "description": "TinyPro NestJS Server",
   "license": "MIT",
   "scripts": {
-    "migrate:gen": "pnpm build && cross-env GEN_MIGRATION=TinyPro node dist/main.js",
+    "migrate:gen": "npm run build && cross-env GEN_MIGRATION=TinyPro node dist/main.js",
     "migrate:run": "node migrate.js",
     "prebuild": "rimraf dist",
     "build": "nest build",

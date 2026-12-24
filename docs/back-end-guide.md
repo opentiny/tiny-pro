@@ -6,15 +6,45 @@ title: "后端指南"
 
 ---
 
-在阅读本指南前，我们假设您已经阅读过[Nest.js官方文档](https://docs.nestjs.com/)并能够独立本机启动`MySQL`与`Redis`的能力。
+服务端可以是 Nest.js，也可以是 Spring Boot。只看页面时可以不启动服务端，见 [快速上手](./quick-start)。
 
-## 项目初始化
+## 怎么启动
 
-[快速开始](./quick-start)
+| 方式 | 命令 | 依赖 |
+| --- | --- | --- |
+| Nest 内存数据 | 生成项目根目录 `pnpm nest:mock` | 无 MySQL、无 Redis。`MOCK_MODE=true` |
+| Nest 开发库 | `pnpm dev:backend` | MySQL、Redis。配置见 `nestJs/.env` |
+| Nest Docker | 在 `nestJs` 目录执行 `docker compose up -d` | Docker |
+| Spring Boot 本地 | 在 `springboot` 目录执行 `mvn spring-boot:run -Dspring-boot.run.profiles=local` | JDK 17、Maven 3.9+、MySQL、Redis |
+| Spring Boot Docker | 在 `springboot` 目录执行 `docker compose up -d --build` | Docker |
 
-## 后端启动
+生成项目连接这些后端时，Vite 前端在项目根目录使用 `pnpm dev`；Webpack、Rspack 或 Farm 前端进入 `web` 目录执行 `npm run start:mock`。不要使用 Vite 的 `pnpm start:mock`，它会启动前端 Mock。在 TinyPro 源码仓库中联调 `template/` 下的后端时，前端应使用 `pnpm dev:vite`；仓库根目录的 `pnpm dev` 启动的也是前端 Mock，不会把请求转发给后端。代理目标是 `http://127.0.0.1:3000`，转发前会去掉 `/api`。因此本地后端的全局前缀保持 `/`。
 
-开发阶段通常不会使用docker进行启动，更多的是本地启动。首先我们要配置环境变量文件, 也就是`.env`文件.
+Nest 健康检查：`curl http://127.0.0.1:3000/healthCheck`，返回 `success`。Swagger 需 `ENABLE_SWAGGER=true`，地址为 `http://localhost:3000/api`。
+
+Spring Boot 的环境变量、默认账号和 Flyway 注意项写在模板的 `PROFILE-CONFIG.md`、`FLYWAY.md`。生成项目时，脚手架会把数据库连接写入 `application-local.properties`。结构变更只新增 `src/main/resources/db/migration` 下的脚本，例如 `V8__add_column.sql`，不要改已经执行过的文件。Hibernate 的 `ddl-auto` 为 `validate`，不会改表。
+
+默认管理员：`admin@no-reply.com` / `admin`。
+
+## 演示业务接口
+
+非 mock 模式下，下列接口由 Nest 的 `src/demo` 提供，数据在 MySQL 中。Spring Boot 通过 Flyway 和初始化器提供同一批页面所需的数据。
+
+| 模块 | 路径 |
+| --- | --- |
+| 员工 | `POST /employee/getEmployee`（分页）、`POST /employee/getEmployeeInfo`、`POST /employee/updateEmployeeInfo`、`DELETE /employee/delete` |
+| 项目 | `POST /project/getProjectList`、`POST /project/create`、`POST /project/update`、`DELETE /project/delete` |
+| 富文本 | `GET /editor/documents`、`POST /editor/document`、`POST /editor/document/update`、`DELETE /editor/document`，协同文档为 `editor/collaboration-document` |
+| 看板与表单 | `GET /board/home`、`GET /user/getdata`、`GET /base/getdata`、`GET /step/getdata`、`GET /advance/getdata` |
+| 应用 | `GET /application` |
+
+Nest 默认 `PREVIEW_MODE=true`。这时上表里的员工、项目、富文本写入，以及把菜单绑到角色，都会被拒绝；新建菜单、词条、角色和权限仍然可以。Spring Boot 用 `REJECT_START`，模板里默认是 `false`。设为 `true` 后，同样会拒绝这些写入。
+
+下文的环境变量、迁移和权限装饰器针对 Nest.js。阅读前建议了解 [Nest 文档](https://docs.nestjs.com/)，并能够在本机启动 MySQL 与 Redis。
+
+## Nest 环境变量
+
+本地开发时配置 `nestJs/.env`。Docker 与不连数据库的启动方式见上文。
 
 | 配置项 | 类型 | 描述 |
 |--------|------|------|
@@ -36,8 +66,9 @@ title: "后端指南"
 | MOCK_REGEX | string | mock接口glob表达式 |
 | REFRESH_TOKEN_TTL | number | 刷新令牌过期时间 |
 | DEVICE_LIMIT | number | 设备数量限制, -1表示无限制 |
-| PREVIEW_MODE | boolean | 是否启用演示模式, 如果设置为true, 则会拒绝所有的增加、修改、删除操作 |
-| ENABLE_SWAGGER | boolean | 是否启用SWAGGER |
+| PREVIEW_MODE | boolean | 为 true 时拒绝带 `@Reject` 的接口。模板默认 true |
+| MOCK_MODE | string | `true` 时不连接数据库。生成项目根目录的 `pnpm nest:mock` 或 Nest 目录的 `pnpm start:mock` 会自动设置 |
+| ENABLE_SWAGGER | boolean | 是否启用 Swagger，默认 false |
 | SWAGGER_TITLE | string | Swagger文档标题 |
 | SWAGGER_DESC | string | Swagger文档简介 |
 | SWAGGER_VERSION | string | Swagger文档版本 |
@@ -48,7 +79,7 @@ title: "后端指南"
 - [ ] `.env`文件中`DATABASE_HOST`**是开发环境**
 - [ ] `.env`文件中`DATABASE_NAME`为开发库
 - [ ] `.env`文件中`DATABASE_NAME`存在
-- [ ] `.env`文件中`DATABASE_SYNCHRONIZE`为`true`
+- [ ] 确认 `DATABASE_SYNCHRONIZE`：脚手架生成的 `.env` 为 `false`；只在本机空库上临时改为 `true`，让 TypeORM 按实体建表。线上保持 `false`，用迁移脚本改结构
 - [ ] `.env`文件中`REDIS_HOST`**是开发环境**
 - [ ] MySQL服务可以正常访问
 - [ ] Redis服务可以正常访问
@@ -89,7 +120,12 @@ export class User {
 
 ## 初始化数据
 
-有些时候我们需要自动初始化一些数据(比如前端的默认国际化字段). 这些逻辑**均需**写在`App.module.ts`中`AppModule`类中的`onModuleInit`函数中。
+初始化器分为两类：
+
+- 应用、菜单、权限、角色和用户属于核心初始化器，对外提供 `run()`。`AppModule.onModuleInit` 检查 Redis 里的 `FLAG:INSTALL` 后，会依次显式调用这些初始化器的 `run()`，最后记录安装完成。新增核心初始化器时，还必须在 `AppModule.onModuleInit` 中加入对应调用。
+- 员工、项目、富文本等演示数据初始化器实现自己的 `onModuleInit`，由 Nest 生命周期触发。
+
+种子数据仍写在各模块的 `*.initializer.ts`。已有数据库不会因为修改 initializer 而自动更新。
 
 ## 国际化
 

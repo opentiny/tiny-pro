@@ -5,234 +5,127 @@
 
 TinyCLI 是一个跨平台的前端工程化 CLI 工具，为开发者提供一系列开发套件及工程插件，覆盖前端开发的整个链路，保证团队开发过程的一致性和可复制性。
 
-TinyPro 是 TinyCLI 的一个套件，是一个开箱即用、前后端分离的后台管理模板。
+TinyPro 是 TinyCLI 的一个套件，用来初始化开箱即用、前后端分离的中后台项目。在线体验：[https://opentiny.github.io/tiny-pro](https://opentiny.github.io/tiny-pro)。
 
 特性：
 - 支持 NestJS / Spring Boot 后端
 - 支持通过可视化方式配置菜单
 - 细粒度权限管理：角色、用户、菜单、组件权限
 - 支持多种构建工具：Webpack / Vite / Rspack / Farm
+- 可集成低代码设计器、TinyRobot、TinyEditor
 - 多级菜单
 - 页签模式
 - Mock 数据
 - 主题定制
 - 国际化
 
-官网：[https://opentiny.design/vue-pro](https://opentiny.design/vue-pro)
+官网：[https://opentiny.design/tiny-pro](https://opentiny.design/tiny-pro)
 
-## TinyCLI一行命令————初始化一个后台管理模板
+## 环境准备
 
-请确保您安装了`Node.js`、`NPM`、`TinyCLI`。
-
-官方推荐用 npm 安装 TinyCLI：
+安装 Node.js（`20.19+` 或 `22.12+`）和 npm，再安装 TinyCLI：
 
 ```bash
 npm install @opentiny/cli -g
 tiny -v
 ```
 
-查看是否安装成功：
+只体验页面时，到这里就可以开始。接入真实后端时再准备：
 
-```bash
-tiny -v
-```
+| 选择 | 还需要 |
+| --- | --- |
+| Nest.js，内存数据联调 | 无 |
+| Nest.js，连接数据库 | MySQL 8、Redis |
+| Spring Boot | JDK 17、Maven 3.9+、MySQL 8、Redis。只用 Docker 时，本机不必单独安装这些 |
 
-使用 tiny init 命令，创建pro项目：
+## 创建项目
+
 ```bash
 tiny init pro
 ```
 
-选择 Vue 技术栈，初始化完成后，项目结构应该为：
+交互里客户端是 Vue。服务端默认「仅生成前端项目」，也可以选 Nest.js 或 Spring Boot。构建工具默认 Vite。额外功能可多选 TinyRobot、TinyEditor。低代码设计器单独询问，默认不集成。
 
-```
+推荐第一次先保持默认：只生成前端，构建工具选 Vite，额外功能先不选。
+
+选了服务端并选择「已完成数据库服务安装，开始配置」时，会继续询问 Redis 和 MySQL 的地址、端口、库名、账号和密码。库名没有默认值，需要事先建好一个空库。Nest.js 示例库名是 `demo_tiny_pro`，Spring Boot 示例库名是 `tinypro_db`。选择「暂不配置服务端」不会生成后端目录，需要后端时请重新初始化并完成配置。
+
+生成 Spring Boot 项目时，脚手架会把当时填写的数据库和 Redis 配置作为具体值写入 `springboot/src/main/resources/application-local.properties`。之后要更换连接信息，应直接修改该文件；仅设置 `MYSQL_*` 或 `REDIS_*` 环境变量不会覆盖这些生成值。
+
+项目名以 `tiny-pro` 为例。前端目录固定叫 `web`：
+
+```text
 tiny-pro
-  nestJs    # 后端服务
-  web       # 前端服务
+  web
 ```
 
-## 后端启动
+集成 Nest.js 后还有 `nestJs`。集成 Spring Boot 后目录名是 `springboot`。勾选低代码设计器后还有 `lowcode-designer`。Spring Boot 是 Java 工程，不参与根目录的 npm / pnpm 工作区。
 
-后端服务支持 `Docker 启动` 与 `命令启动` 两种方式。
+## 启动项目
 
-### Docker 启动（方式一）
+初始化结束时，命令行会打印下一步。浏览器访问 [http://localhost:3031/](http://localhost:3031/)。页面带上下文前缀，默认是 `/vue-pro/`，打开根地址会转到登录页。
 
-请确保您安装了 `Docker`。
+账号 `admin@no-reply.com`，密码 `admin`。
 
-在 `tiny-pro/nestJs` 下执行以下命令，启动后端服务：
+### 只生成前端
 
 ```bash
-docker compose up -d
+cd tiny-pro
+pnpm i
+pnpm start:mock
 ```
 
-### 命令启动（方式二）
+npm：
 
-请确保您安装了 `MySQL`、`Redis`。
+```bash
+cd tiny-pro
+npm install
+npm run start:mock
+```
 
-在启动项目前请您做好如下检查：
+这条命令会同时启动 Mock 服务（`http://127.0.0.1:8848`）和前端。登录在浏览器里签发 token，菜单和页面数据由 Mock 服务提供。
 
-- MySQL 服务可以正常访问
-- Redis 服务可以正常访问
-- MySQL 中存在 `.env` 文件中 `DATABASE_NAME` 字段定义的数据库，且该数据库为空
-- `.env` 文件中 `DATABASE_SYNCHRONIZE` 为 `true`
+### 集成了 Nest.js
 
-更详细的文档请参考 TinyPro 官网：[https://opentiny.design/vue-pro](https://opentiny.design/vue-pro)
+在项目根目录安装依赖：`pnpm i` 或 `npm install`。构建工具为 Vite 时，前端用 `pnpm dev`（或 `npm run dev`），把 `/api` 代理到 `http://127.0.0.1:3000`。若选择 Webpack、Rspack 或 Farm，则进入 `web` 目录执行 `npm run start:mock` 启动前端。这些后端联调方式都不要使用前端 Mock。
 
-## 本地项目启动运行
+不连接数据库时，另开一个终端：
 
-如果你有意愿参与本项目的贡献，可以通过以下方式启动项目。共三种模式，按是否需要 MySQL / Redis 选择：
+```bash
+# 终端 1
+pnpm nest:mock
 
-> 以下以 pnpm 为例；npm 用户请注意：根目录使用 pnpm workspace，npm 无法使用根目录脚本，请进入对应子项目目录执行（命令见各模式末尾的 npm 等价命令）。
-
-### 模式一：纯前端 Mock（无需 MySQL / Redis，推荐快速体验）
-Mock 服务和前端都由 tinyvue 提供，无需启动任何后端：
-
-```shell
-pnpm i
+# 终端 2
 pnpm dev
 ```
 
-`pnpm dev` 会同时启动 Mock 服务（8848）与 Vite 开发服务。启动成功之后，会自动打开浏览器，并访问：[http://localhost:3031/](http://localhost:3031/)。
+`nest:mock` 使用内存数据，登录、用户、角色、菜单、国际化和演示接口都读 `nestJs/src/mock/data/`。改这些 TypeScript 文件后，监听进程会重新编译并重启。接口运行时改过的数据只在内存里，重启后以文件内容为准。
 
-npm 等价命令：
+连接 MySQL 和 Redis 时：
 
-```shell
-cd template/tinyvue
-npm i
-npm run start:mock
-```
+1. 创建 `.env` 里 `DATABASE_NAME` 对应的空数据库。脚手架写入的 `DATABASE_SYNCHRONIZE` 是 `false`。只在本机空库上把它改为 `true`，TypeORM 才会按实体建表。线上不要打开自动同步。
+2. 确认 Redis 可访问：`redis-cli ping` 返回 `PONG`。
+3. 启动：
 
-### 模式二：NestJS Mock 联调（无需 MySQL / Redis）
-
-NestJS 以 `MOCK_MODE=true` 启动，只加载 mock 能力：演示接口、登录、用户信息、角色权限、菜单、国际化、系统管理页的增删改查全部由 NestJS 内存 mock 数据接管（数据定义在 `template/nestJs/src/mock/data/`），适合联调后端接口形态或调试前端页面。
-
-```shell
-pnpm i
-
-# 终端 1：启动 NestJS mock 服务
-pnpm nest:mock
-
-# 终端 2：启动前端
-pnpm dev:vite
-```
-
-访问 [http://localhost:3031/](http://localhost:3031/)，账号 `admin@no-reply.com` / `admin`。修改 `template/nestJs/src/mock/data/` 下的数据文件会热更新，重启服务后还原。
-
-npm 等价命令：
-
-```shell
+```bash
 # 终端 1
-cd template/nestJs
-npm i
-npm run start:mock
-
-# 终端 2
-cd template/tinyvue
-npm i
-npm run dev
-```
-
-### 模式三：真实数据库联调（需要 MySQL / Redis）
-
-演示接口走真实业务路由，数据来自 MySQL。
-
-前提是 MySQL / Redis 服务已成功启动。
-
-1. 创建一个空的 MySQL 数据库 `demo_tiny_pro`
-
-```shell
-# 连接 MySQL 数据库
-mysql -u root -p
-
-# 创建 demo_tiny_pro 数据库
-create database demo_tiny_pro;
-
-# 查看数据库是否创建成功
-show databases;
-```
-
-2. 启动 Redis，并配置环境变量
-
-Redis 不需要安装，只需要点击 `redis-server.exe` 即可启动。
-
-在系统环境变量的 Path 中配置 Redis 目录，比如：`C:\Program Files\Redis\`。
-
-验证 Redis 是否连接成功：
-
-在命令行终端输入：
-
-```shell
-redis-cli
-```
-
-在可交互终端中输入：`ping`，如果 Redis 连接成功的话，应该返回：`PONG`。
-
-```shell
-$ redis-cli
-127.0.0.1:6379> ping
-PONG
-```
-
-3. 配置后端环境变量
-
-```shell
-cp template/nestJs/.env.example template/nestJs/.env
-```
-
-编辑 `template/nestJs/.env`，根据本机 MySQL 配置填写 `DATABASE_HOST`、`DATABASE_PORT`、`DATABASE_USERNAME`、`DATABASE_PASSWORD` 和 `DATABASE_NAME`。
-
-4. 安装依赖并启动前后端
-
-```shell
-# 安装依赖
-pnpm i
-
-# 启动后端，执行该命令之后，会初始化 MySQL 数据库 demo_tiny_pro 的表结构，并填充表数据
 pnpm dev:backend
 
-# 启动前端
-pnpm dev:vite
+# 终端 2
+pnpm dev
 ```
 
-启动成功之后，会自动打开浏览器，并访问：[http://localhost:3031/](http://localhost:3031/)。
+看到 `Nest application successfully started` 即表示后端已启动。首次启动会写入菜单、角色、权限和管理员。字段说明见 [后端指南](./docs/back-end-guide.md)。
 
-npm 等价命令：
+也可以在 `nestJs` 目录执行 `docker compose up -d`。`.env` 里的库名和账号需要与 Compose 中的 MySQL 一致；容器内数据库主机名是 `mysql`，Redis 主机名是 `redis`。三个容器都是 `Up` 之后，再按所选构建工具启动前端：Vite 在项目根目录执行 `pnpm dev`，其他构建工具在 `web` 目录执行 `npm run start:mock`。
 
-```shell
-# 终端 1
-cd template/nestJs
-npm i
-npm start
+Nest 默认处于演示模式（`PREVIEW_MODE=true`）。绑定菜单，以及员工、项目、富文本的写入会被拒绝。把 `nestJs/.env` 里的 `PREVIEW_MODE` 改为 `false` 并重启后，这些操作才会保存。新建菜单和词条不受影响。
 
-# 终端 2（dev.env 中 VITE_USE_MOCK 默认为 false，直接 dev 即代理到真实后端）
-cd template/tinyvue
-npm i
-npm run dev
-```
+### 集成了 Spring Boot
 
-> 说明：三种模式下前端请求形式不变（均为 `/api/**`）。模式二、三的区别在于 NestJS 的启动方式（`pnpm nest:mock` 或 `pnpm dev:backend`），由后端决定演示接口的数据来源（内存 mock 或 MySQL）。
+在 `springboot` 目录启动，默认端口 `3000`。前端按构建工具启动：Vite 在项目根目录执行 `pnpm dev`，Webpack、Rspack 或 Farm 在 `web` 目录执行 `npm run start:mock`。本地联调保持 `GLOBAL_PREFIX=/`，前端转发时会去掉 `/api` 前缀。
 
-## Spring Boot 后端启动
-
-Spring Boot 后端位于 `template/springboot`，启动类为
-`com.TinyPro.TinyProApplication`，默认监听 `3000` 端口。
-
-### 环境准备
-
-本地启动前请准备：
-
-- JDK 17
-- Maven 3.9+，并确保 `mvn` 已加入 PATH
-- MySQL 8.x，默认端口 `3306`
-- Redis 7.x，默认端口 `6379`
-- 可选的 LLM 服务 API Key（仅调用 AI 对话接口时需要）
-
-使用 Docker 启动时，只需要准备 Docker Engine 和 Docker Compose，不需要在本机单独安装 Java、Maven、MySQL 或 Redis。
-
-### 本地启动
-
-#### 1. 创建 MySQL 数据库
-
-创建一个空数据库：
+本地启动前创建空库，名称与 `springboot/src/main/resources/application-local.properties` 里的 JDBC 地址一致：
 
 ```sql
 CREATE DATABASE tinypro_db
@@ -240,220 +133,82 @@ CREATE DATABASE tinypro_db
   COLLATE utf8mb4_unicode_ci;
 ```
 
-本地 profile 当前使用的连接地址是
-`jdbc:mysql://localhost:3306/tinypro_db`，数据库名称需要与
-`template/springboot/src/main/resources/application-local.properties` 中的连接地址一致。
-如果修改了该配置中的数据库名，创建数据库和后续排查命令也要同步修改。
-
-#### 2. 启动 Redis
-
-```bash
-redis-cli ping
-```
-
-正常返回 `PONG`。
-
-#### 3. 配置环境变量
-
-`application-local.properties` 使用以下环境变量：
-
-| 环境变量 | 是否必需 | 说明 |
-| --- | --- | --- |
-| `MYSQL_USERNAME` | 是 | MySQL 用户名 |
-| `MYSQL_PASSWORD` | 是 | MySQL 密码 |
-| `REDIS_HOST` | 是 | Redis 地址，本机通常为 `localhost` |
-| `REDIS_PASSWORD` | 否 | Redis 密码，无密码时留空 |
-| `JWT_SECRET` | 是 | JWT 签名密钥，至少 8 个字符 |
-| `LLM_API_KEY` | 使用 AI 时必需 | 服务端调用大模型的 API Key |
-| `LLM_BASE_URL` | 否 | OpenAI 兼容接口地址，默认通义千问兼容地址 |
-| `LLM_MODEL` | 否 | 默认模型，默认值为 `qwen-plus` |
-| `LLM_EXTRA_BODY` | 否 | 发送给模型服务的额外 JSON 参数 |
-| `GLOBAL_PREFIX` | 否 | API 前缀，默认 `/`；可设置为 `/api` |
-| `ENABLE_SWAGGER` | 否 | 是否启用 Swagger，默认 `false` |
-| `FLYWAY_ENABLED` | 否 | 是否启用数据库迁移，默认 `true` |
-
-PowerShell：
+生成项目的数据库和 Redis 连接已经写入 `application-local.properties`。需要调整时，修改其中的 `spring.datasource.*` 和 `spring.data.redis.*`。JWT 密钥仍可通过环境变量覆盖。PowerShell：
 
 ```powershell
-$env:MYSQL_USERNAME = "root"
-$env:MYSQL_PASSWORD = "你的MySQL密码"
-$env:REDIS_HOST = "localhost"
-$env:REDIS_PASSWORD = ""
 $env:JWT_SECRET = "change-this-jwt-secret"
-
-# 使用 AI 对话接口时配置
-$env:LLM_API_KEY = "你的LLM_API_KEY"
-$env:LLM_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
-$env:LLM_MODEL = "qwen-plus"
 ```
 
-Linux/macOS：
+`JWT_SECRET` 至少 8 个字符。使用 AI 对话时再设置 `LLM_API_KEY`。
 
 ```bash
-export MYSQL_USERNAME=root
-export MYSQL_PASSWORD='你的MySQL密码'
-export REDIS_HOST=localhost
-export REDIS_PASSWORD=''
-export JWT_SECRET='change-this-jwt-secret'
-
-# 使用 AI 对话接口时配置
-export LLM_API_KEY='你的LLM_API_KEY'
-export LLM_BASE_URL='https://dashscope.aliyuncs.com/compatible-mode/v1'
-export LLM_MODEL='qwen-plus'
-```
-
-#### 4. 启动 Spring Boot
-
-```bash
-cd template/springboot
+cd springboot
 mvn spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
-也可以先打包再运行：
+健康检查：`curl http://localhost:3000/healthCheck`，正常返回 `success`。空库首次启动会创建默认管理员，账号同上。
+
+只用 Docker 时：
 
 ```bash
-cd template/springboot
-mvn clean package -DskipTests
-java -jar target/SpringBoot-1.0-SNAPSHOT.jar
-```
-
-启动时 Flyway 会执行 `src/main/resources/db/migration` 下的迁移，
-然后由 `DataInitializer` 初始化权限、菜单、语言、应用和编辑器数据。
-首次使用空数据库时会创建默认管理员：
-
-```text
-邮箱：admin@no-reply.com
-密码：admin
-```
-
-首次登录后请立即修改密码。已有数据的数据库不会因为重启而自动重新创建默认管理员。
-
-### Docker Compose 启动
-
-`template/springboot/docker-compose.yml` 会启动 Spring Boot、MySQL 8 和 Redis 7：
-
-```bash
-cd template/springboot
+cd springboot
 docker compose up -d --build
 ```
 
-查看日志：
+环境变量、Flyway 和常见问题见生成项目里的 `springboot/README.md`。本仓库中的同一份说明在 [template/springboot/README.md](./template/springboot/README.md)。
+
+## 构建工具和可选功能
+
+构建工具在初始化时选定。上面的无后端 Mock 流程仅适用于 Vite，它的 `start:mock` 会同时启动 8848 Mock 服务和前端。
+
+选了 Webpack、Rspack 或 Farm 时，`web` 目录的 `npm run start:mock` 只启动对应的开发服务器，API 仍代理到 `http://127.0.0.1:3000`，因此需要先启动 Nest.js 或 Spring Boot。若只生成前端且不准备后端，请选择 Vite。生产构建仍执行 `npm run build`。
+
+| 功能 | 初始化后如何使用 |
+| --- | --- |
+| TinyEditor | `web/dev.env` 中 `VITE_TINY_EDITOR_ENABLED=true` 时，表单里的富文本页可用 |
+| TinyRobot | 布局中会出现对话组件。在 `web/.env` 填写 `VITE_ALIYUN_DASHSCOPE_KEY` 或 `VITE_DEEPSEEK_API_KEY` |
+| 低代码设计器 | `cd lowcode-designer && pnpm dev`，默认 `http://localhost:8090` |
+
+## 打包
+
+前端在 `web` 目录执行 `pnpm build`（或 `npm run build`）。Nest.js 在 `nestJs` 目录执行 `npm run build`。Spring Boot 在 `springboot` 目录执行 `mvn clean package -DskipTests`。
+
+## 常见问题
+
+**绑定菜单被拒绝。** Nest 默认 `PREVIEW_MODE=true`。改为 `false` 并重启后再绑定。Spring Boot 用的是 `REJECT_START`，默认关闭，不会拒绝这些操作。
+
+**想重新灌入初始菜单和账号。** 在 Redis 执行 `DEL FLAG:INSTALL`，并换一个空库后再启动。
+
+**Docker 报 3306 端口已被占用。** 本机 MySQL 已经监听了 3306。停掉本机服务，或改掉 Compose 对外发布的端口。
+
+**刷新后 404。** 生产环境需要把前端路由回退到入口页，见 [Vue Router 的服务器配置说明](https://router.vuejs.org/guide/essentials/history-mode.html#Example-Server-Configurations)。
+
+## 继续阅读
+
+| 文档 | 内容 |
+| --- | --- |
+| [快速上手](./docs/quick-start.md) | 生成项目的启动、Docker 和打包 |
+| [总览](./docs/start.md) | 初始化选项和生成后的目录 |
+| [后端指南](./docs/back-end-guide.md) | Nest 环境变量、演示接口 |
+| [前端指南](./docs/front-end-guide.md) | 页面、请求和工程结构 |
+| [路由与菜单](./docs/menu.md) | 菜单如何下发到侧边栏 |
+| [新增页面](./docs/newpage.md) | 按后台菜单新增页面 |
+| [权限控制](./docs/permissions.md) | 角色、按钮权限 |
+
+本地预览文档站：`pnpm docs:dev`。
+
+## 在本仓库中修改模板
+
+本仓库是脚手架源码。`tiny init pro` 会把模板拷贝成用户项目：`template/tinyvue` 生成后叫 `web`，`template/nestJs` 仍叫 `nestJs`，`template/springboot` 仍叫 `springboot`。
+
+克隆本仓库后想直接看页面：
 
 ```bash
-docker compose logs -f app
-```
-
-停止服务：
-
-```bash
-docker compose down
-```
-
-默认配置：
-
-```text
-MySQL 地址：mysql:3306
-MySQL 数据库：tinypro_db
-MySQL 用户：root
-MySQL 密码：123456
-Redis 地址：redis:6379
-应用地址：http://localhost:3000
-```
-
-生产或共享环境不要直接使用默认密码。启动前应修改
-`template/springboot/docker-compose.yml` 中的数据库密码和 `JWT_SECRET`。
-使用 AI 对话接口时，还需要在 Compose 的 `app.environment` 中增加：
-
-```yaml
-LLM_API_KEY: your-llm-api-key
-LLM_BASE_URL: https://dashscope.aliyuncs.com/compatible-mode/v1
-LLM_MODEL: qwen-plus
-```
-
-### 验证后端是否启动成功
-
-默认健康检查：
-
-```bash
-curl http://localhost:3000/healthCheck
-```
-
-正常返回 `success`。Actuator 健康检查地址为：
-
-`http://localhost:3000/actuator/health`
-
-启用 Swagger：
-
-```powershell
-$env:ENABLE_SWAGGER = "true"
-```
-
-然后访问：
-
-```text
-http://localhost:3000/swagger-ui.html
-http://localhost:3000/v3/api-docs
-```
-
-登录接口默认是：
-
-```text
-POST http://localhost:3000/auth/login
-```
-
-如果配置 `GLOBAL_PREFIX=/api`，业务接口会变为
-`http://localhost:3000/api/auth/login`；健康检查仍为
-`http://localhost:3000/healthCheck`。
-
-### 与前端联调
-
-前端开发环境默认把 `/api` 请求代理到 `http://127.0.0.1:3000`，
-并在转发到 Spring Boot 时去掉 `/api` 前缀。因此本地联调时后端保持
-`GLOBAL_PREFIX=/` 即可。
-
-```bash
-# 终端 1：启动后端
-cd template/springboot
-mvn spring-boot:run -Dspring-boot.run.profiles=local
-
-# 终端 2：启动前端
-cd template/tinyvue
-pnpm install
+pnpm i
 pnpm dev
 ```
 
-### Flyway 注意事项
-
-- 新数据库可以直接启动，Flyway 会按版本顺序执行 `V1__...` 到最新迁移。
-- 已有非空数据库请先备份并核对表、字段、索引和约束，不要直接开启迁移。
-- 已执行的迁移文件不要修改；后续结构变化应新增更高版本的迁移文件。
-- `FLYWAY_BASELINE_ON_MIGRATE` 默认是 `false`。已有数据库需要 baseline
-  时，请先阅读 `template/springboot/FLYWAY.md`。
-- Hibernate 使用 `ddl-auto=validate`，只校验实体和数据库结构，不负责修改表结构。
-
-### 常见问题
-
-1. **JWT secret 为空或长度不足**
-
-   检查 `JWT_SECRET` 是否已设置，且长度至少为 8 个字符。
-
-2. **无法连接 MySQL**
-
-   检查 MySQL 是否启动、本地 profile 配置的数据库 `tinypro_db` 是否已创建，以及
-   `MYSQL_USERNAME`、`MYSQL_PASSWORD` 是否正确。
-
-3. **无法连接 Redis**
-
-   检查 `REDIS_HOST`、端口 `6379` 和 `REDIS_PASSWORD` 是否正确。
-
-4. **AI 接口提示未配置 API Key**
-
-   配置 `LLM_API_KEY`。普通业务接口不依赖该配置，AI 对话接口依赖它。
-
-5. **前端请求 404**
-
-   本地联调时确认后端监听 `3000`，并保持默认 `GLOBAL_PREFIX=/`；
-   如果设置了 `GLOBAL_PREFIX=/api`，前端代理配置也需要同步调整。
+这里的 `pnpm dev` 启动的是前端模板的 Mock。连接本仓库里的 Nest 模板时，一个终端执行 `pnpm nest:mock` 或 `pnpm dev:backend`，另一个终端执行 `pnpm dev:vite`。Spring Boot 模板的启动方式见 [template/springboot/README.md](./template/springboot/README.md)。
 
 ## 维护者
 

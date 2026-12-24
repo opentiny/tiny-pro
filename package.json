@@ -146,6 +146,15 @@
   },
   "changeLog": [
     {
+      "version": "2.0.0",
+      "log": [
+        "feat: 默认仅生成前端，支持 start:mock 与 Nest MOCK_MODE",
+        "feat: 员工、项目、看板、富文本提供可落库接口，写操作受 PREVIEW_MODE 约束",
+        "feat: 前端升级 Vue 3.5 / TinyVue 3.32，生成项目可用 npm 启动",
+        "docs: 文档与 README 对齐 2.0 的初始化、菜单和启动方式"
+      ]
+    },
+    {
       "version": "1.0.15",
       "log": [
         "fix: 修复体验类问题5个"

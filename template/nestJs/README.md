@@ -1,67 +1,77 @@
 # TinyPro Nest.js
 
-## 说明
+本目录是 TinyPro 的 Nest.js 后端，默认端口 `3000`。`tiny init pro` 选择 Nest.js 后，目录名是 `nestJs`。
 
-此项目为 tiny-toolkit-pro 套件初始化的 TinyPro 的 Nest.js 后端项目。
+`npm run start:mock` 使用内存数据，不连接数据库。`npm run start:dev` 连接本机的 MySQL 8 和 Redis。
 
-## 快速上手
+## 安装
 
-### 依赖安装
-
-您可以选择任何您喜欢的包管理工具, 这里使用了 npm
-
-```
+```bash
 npm install
 ```
 
-### 开发环境启动
+也可以使用 pnpm。在脚手架仓库里开发时，先在仓库根目录执行 `pnpm i`。
 
-在启动开发环境时, 请确保本机已经启动了 `MySQL` 与 `Redis` 服务。并已经做好了如下检查
+## 内存数据
 
-1. 启动了 `MySQL` 服务
-2. `MySQL` 服务可以访问
-3. 启动了 `Redis` 服务
-4. `Redis` 服务可以正常访问
-5. `.env`文件中 `DATABASE_HOST` 配置项是 `MySQL` 服务的 IP 地址
-6. `.env`文件中 `DATABASE_PORT` 配置项是 `MySQL` 服务的端口号
-7. `.env`文件中 `DATABASE_NAME` 配置项指明的数据库存在
-8. `.env`文件中 `DATABASE_SYNCHRONIZE` 为 `true`
-9. `.env`文件中 `DATABASE_USERNAME` 指明的用户存在且拥有对 `DATABASE_NAME` 配置项指明的数据库有增加、删除、修改、查询权限
-10. `.env`文件中 `DATABASE_AUTOLOADENTITIES` 为 `true`
-11. `.env`文件中 `REDIS_HOST` 为 `Redis` 服务 IP
-12. `.env`文件中 `REDIS_PORT` 为 `Redis` 服务端口号
-13. 依赖安装完成
+```bash
+npm run start:mock
+```
 
-### Docker启动
+这条命令设置 `MOCK_MODE=true`。登录、用户、角色、菜单、国际化和演示接口读取 `src/mock/data/`。修改这些 TypeScript 文件后，监听进程会重新编译并重启。接口运行时改过的数据只在内存里，重启后以文件内容为准。
 
-在使用 docker 环境时, 您应当确保机器已经安装了 Docker 服务. 本章仅阐述项目默认的 `docker-compose.yaml` 文件的启动注意事项
+Vite 前端在 `web` 目录使用 `npm run dev`（生成项目里可在根目录执行 `pnpm dev`）。Webpack、Rspack 或 Farm 前端在 `web` 目录执行 `npm run start:mock`；该命令只启动开发服务器，请先启动本 Nest 服务。账号 `admin@no-reply.com` / `admin`。
 
-1. 您的 `docker` 服务安装成功
-2. `.env` 文件中 `DATABASE_PASSWORD` 与 `services.mysql.environment.MYSQL_ROOT_PASSWORD` 是一致的 (如果 `.env` 文件中 `DATABASE_USERNAME` **不为** root 可以忽略此检查)
-2. `.env` 文件中 `DATABASE_PASSWORD` 与 `services.mysql.environment.MYSQL_PASSWORD` 是一致的 (如果 `.env` 文件中 `DATABASE_USERNAME` 为 root 可以忽略此检查)
-3. `.env` 文件中 `DATABASE_USERNAME` 与 `services.mysql.environment.MYSQL_USER` 是一致的 (如果 `.env` 文件中 `DATABASE_USERNAME` 为 root 可以忽略此检查)
-4. `services.mysql.environment.MYSQL_DATABASE` 与 `.env` 文件中 `DATABASE_NAME` 是一致的
-5. `.env`文件中 `DATABASE_SYNCHRONIZE` 为 `true`
-6. `.env`文件中 `DATABASE_HOST` 为 `mysql`
-7. `.env`文件中 `REDIS_HOST` 为 `redis`
+## 连接 MySQL 和 Redis
 
-完成上述检查后, 您可以使用 `docker compose up -d` 来运行 docker 环境
+复制 `.env.example` 为 `.env`，按本机修改数据库和 Redis。启动前确认：
 
-### 联调模式说明
+1. MySQL、Redis 可访问
+2. `DATABASE_NAME` 指向的数据库已经建好。本地空库可以把 `DATABASE_SYNCHRONIZE` 设为 `true`，让 TypeORM 建表；线上保持 `false`
+3. `DATABASE_AUTOLOADENTITIES` 为 `true`
+4. `DATABASE_USERNAME` 对该库有读写权限
 
-演示页面接口（看板 `/user/getdata`、表单 `/base/getdata`、员工 `/employee/*`、项目 `/project/*` 等）有两种联调方式:
+```bash
+npm run start:dev
+```
 
-- `pnpm start:dev`（默认）: 需要 MySQL 与 Redis。演示接口走真实业务路由, 数据来自 MySQL（如员工列表查 `employee` 表）
-- `pnpm start:mock`: **不需要 MySQL 与 Redis**。启用 `MOCK_MODE=true`, 应用只加载 mock 能力：演示接口、登录、用户信息、角色权限、菜单、国际化全部由内存 mock 数据接管（数据定义在 `src/mock/data/`）, 前端可直接完成登录并调试演示页面
+看到 `Nest application successfully started` 即表示已启动。首次启动写入菜单、角色、权限和管理员。Redis 中已有 `FLAG:INSTALL` 时会跳过。需要重做初始化时执行 `DEL FLAG:INSTALL`，并换一个空库。
 
-两种方式下前端请求形式不变（均为 `/api/**`）, 由后端启动方式决定数据来源。注意: 未建表的演示接口（看板、表单选项、项目等）在非 mock 模式下没有真实路由, 无法访问。
+健康检查：`curl http://127.0.0.1:3000/healthCheck`，返回 `success`。Swagger 默认关闭。设置 `ENABLE_SWAGGER=true` 后重启，打开 `http://localhost:3000/api`。
 
+字段说明见 `.env.example`。
 
-## 二次开发指南
+## Docker
 
-// WAITING FOR DOCUMENT DEPLOY
-// SHOULD LINK TO tiny-pro-backend-dev-guideline.md
+安装 Docker 后，在本目录执行：
 
-## 遇到困难?
+```bash
+docker compose up -d
+```
 
-加官方小助手微信 opentiny-official，加入技术交流群
+`.env` 中的库名、账号、密码需要和 Compose 里的 MySQL 一致。容器内 `DATABASE_HOST` 为 `mysql`，`REDIS_HOST` 为 `redis`。
+
+## 和前端一起用
+
+前端开发请求使用 `/api`，代理转发前会去掉这个前缀。本服务的 `GLOBAL_PREFIX` 保持 `/`。
+
+`PREVIEW_MODE=true` 时可以查询，也可以新建菜单、词条、角色和权限。绑定菜单，以及修改、删除用户、菜单、权限和演示数据，会被拒绝。要在后台绑定菜单，先把 `.env` 里的 `PREVIEW_MODE` 改为 `false` 再重启。
+
+`MOCK_MODE` 不是 `true` 时，演示页面走真实接口，数据在 MySQL：
+
+| 模块 | 路径 |
+| --- | --- |
+| 员工 | `POST /employee/getEmployee`、`POST /employee/updateEmployeeInfo`、`DELETE /employee/delete` |
+| 项目 | `POST /project/getProjectList`、`POST /project/create`、`POST /project/update`、`DELETE /project/delete` |
+| 富文本 | `GET /editor/documents`、`POST /editor/document`、`POST /editor/document/update` |
+| 看板与表单 | `GET /board/home`、`GET /user/getdata`、`GET /base/getdata`、`GET /step/getdata` |
+| 应用 | `GET /application` |
+
+## 二次开发
+
+- 权限：`@Permission('模块::操作')`，与前端 `v-permission` 一致。公开接口使用 `@Public()`
+- 种子数据写在各模块的 `*.initializer.ts`。已经初始化过的库不会因为改了 initializer 而自动更新
+- 改表结构后执行 `npm run migrate:gen`，再执行 `npm run migrate:run`
+- 错误文案放在 `i18n/zhCN` 与 `i18n/enUS`
+
+遇到问题可以添加官方小助手微信 `opentiny-official`。

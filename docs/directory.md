@@ -2,70 +2,89 @@
 title: "目录结构"
 ---
 
-<h1 id='structure'>目录结构</h1>
+# 目录结构
 
----
+`tiny init pro` 生成的项目由 pnpm workspace 管理。下面以项目名 `tiny-pro`、同时集成了 Nest.js 和低代码设计器为例。只生成前端时没有 `nestJs`，但仍可按需集成 `lowcode-designer`。选 Spring Boot 时，目录名是 `springboot`。
 
-良好的项目目录组织结构可以使你的工程更清晰。
-
-<h2 id='directory'>目录</h2>
-
-当您初始化项目后，可以看到 `TinyPro of Vue` 的项目目录结构如下：
-
-```bash
-├── node_modules  (为整个工作空间提供 npm 包)
-├── src  (页面代码)
-├── env (环境变量配置)
-├── .editorconfig
-├── .eslintrc.js
-├── .gitignore
-├── config (为工作区中的所有项目指定 CLI 的默认配置)
-├── package.json  (配置工作空间中所有项目可用的 npm 包依赖)
-├── README.md
-├── tsconfig.json  (工作空间中所有项目的基本 TypeScript 配置)
+```text
+tiny-pro
+├── package.json            # 根脚本：dev、dev:backend、nest:mock
+├── pnpm-workspace.yaml
+├── web                     # Vue 前端
+├── nestJs                  # 可选，Nest.js 后端
+└── lowcode-designer        # 可选，低代码设计器
 ```
 
-<h3 id='page'>页面代码结构</h3>
+日常改页面，主要在 `web/src`。被多个页面使用的组件放 `web/src/components`，只被一个页面使用的组件放在该页面目录下，例如 `web/src/views/role/info/components/`。
 
-`src` 目录下是页面代码，对于大多数的情况，您只需要开发 `src` 目录下的文件。
-推荐您在开发的过程中，遵守现有的目录结构，以使项目代码的组织结构更加规范。
+## 前端 web/src
 
-> 若一个组件被多个页面所依赖，我们推荐您放到 `src/components` 中；
-> 若只是被单个页面依赖的组件，我们推荐您放到就近的 `view` 目录。
+```text
+src
+├── api            # axios 封装，拦截器在 api/interceptor.ts
+├── assets         # 样式与图片
+├── components     # 顶栏、菜单、面包屑、主题、页脚
+├── config         # settings.json 等界面配置
+├── directive      # v-permission
+├── hooks          # 组合式函数，主题在 hooks/useTheme.ts
+├── layout         # default-layout、general-layout、page-layout
+├── locale         # 本地文案，zh-CN / en-US
+├── locales.json   # 后台国际化初始化数据
+├── mock           # 8848 端口的 mock 服务；静态部署时还有浏览器内 mock
+├── router
+│   ├── constant.ts          # 登录、404、布局容器
+│   ├── guard/menu.ts        # 把后台菜单挂成路由
+│   └── routes/modules       # 仅 meta.hidden 的隐藏子页
+├── store          # Pinia：app、user、tab-bar、tabs、菜单
+├── utils
+└── views          # 页面
+    ├── board      # 看板、工作台
+    ├── form       # 基础表单、分步表单、富文本
+    ├── list       # 查询表格、卡片列表、高级列表
+    ├── menu       # 菜单管理
+    ├── role
+    ├── permission
+    ├── user       # 个人中心
+    ├── userManager
+    ├── locale     # 国际化管理
+    ├── login
+    ├── profile
+    ├── result
+    └── exception
+```
 
-```bash
-|-- src
-    |-- index.html  (主要 HTML 页面)
-    |-- main.ts  (应用的主要挂载入口)
-    |-- api  (包含接口和mock数据的文件)
-    |-- assets (包含静态资源，国际化等文件)
-    |   |-- style
-    |   |-- img
-    |-- components  (包含封装的组件文件)
-    |   |-- breadcrumb (路由面包屑)
-    |   |-- footer (底部)
-    |   |-- global-setting (页面陪住)
-    |   |-- menu (路由菜单)
-    |   |-- navbar (头部导航)
-    |   |-- theme (右下角主题切换)
-    |-- directive (自定义指令)
-    |-- hooks (自定义hook)
-    |-- layout (页面布局)
-    |-- locale  (国际化配置文件)
-    |-- mock  (mock数据)
-    |-- router  (router配置)
-    |-- store  (pinia定义的状态管理)
-    |-- types  (ts定义类型)
-    |-- utils  (全局方法)
-    |-- views  (项目页面)
-    |   |-- board (看板页)
-    |   |-- exception (异常页)
-    |   |-- form (表单页)
-    |   |-- list (列表页)
-    |   |-- login (登录页)
-    |   |-- not-found (404页)
-    |   |-- profile (详情页)
-    |   |-- result (结果页)
-    |   |-- user (个人中心)
-    |-- env (包含特定目标环境的构建配置选项)
+环境变量在 `web/dev.env`。协作编辑的 WebSocket 地址在 `web/.env.example` 的 `VITE_COLLAB_WEBSOCKET_URL`。
+
+## Nest.js
+
+```text
+nestJs/src
+├── auth           # 登录与 JWT
+├── user
+├── role
+├── permission
+├── menu           # 菜单树，前端侧边栏的数据来源
+├── i18            # 国际化词条
+├── mock           # MOCK_MODE 下的内存数据
+├── demo           # 员工、项目、富文本、看板等演示接口
+├── public         # Public、Permission、Reject 等装饰器
+└── app.module.ts
+```
+
+共享库在 `nestJs/libs`。环境变量见 `nestJs/.env`，字段说明以 `.env.example` 为准。
+
+## Spring Boot
+
+```text
+springboot
+├── pom.xml
+├── docker-compose.yml
+├── FLYWAY.md
+├── PROFILE-CONFIG.md
+└── src/main
+    ├── java/com/TinyPro
+    └── resources
+        ├── application.properties
+        ├── application-local.properties
+        └── db/migration          # V1 起的 Flyway 脚本
 ```

@@ -253,12 +253,6 @@ const layoutMode = {
     menu: false,
     footer: true,
   },
-  // 默认布局
-  default: {
-    navbar: true,
-    menu: true,
-    footer: false,
-  },
 }
 
 // 主题配置
