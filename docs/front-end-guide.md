@@ -192,7 +192,10 @@ const userName = computed(() => userStore.name);
 
 ## 环境变量
 
-环境变量以 `VITE_` 为前缀，主要写在 `web/dev.env`。协作编辑地址写在 `web/.env`。
+环境变量以 `VITE_` 为前缀，主要写在 `web/dev.env`。协作编辑需要按运行模式分别配置：
+
+- 开发模式读取 `web/.env.development`，它的 `VITE_COLLAB_WEBSOCKET_URL` 优先于 `web/.env`。模板默认指向 Yjs 公共演示服务，内容会发送到第三方服务器，只能用于本地体验。开发真实文档前，应在该文件中改成自建的 `y-websocket` 地址。
+- 生产构建在 `web/.env.production` 或 CI 环境变量中设置自建的 `VITE_COLLAB_WEBSOCKET_URL`，不要使用公共演示服务。
 
 | 名称 | 说明 |
 | --- | --- |
@@ -207,7 +210,7 @@ const userName = computed(() => userStore.name);
 | `VITE_TINY_EDITOR_ENABLED` | 是否启用 TinyEditor 富文本 |
 | `VITE_LOWCODE_DESIGNER_ENABLED` | 是否显示低代码设计器入口 |
 | `VITE_LOWCODE_DESIGNER_URL` | 设计器地址，开发环境默认 `http://localhost:8090` |
-| `VITE_COLLAB_WEBSOCKET_URL` | 协同编辑 WebSocket。留空时使用公共演示服务，不要用于正式文档 |
+| `VITE_COLLAB_WEBSOCKET_URL` | 协同编辑的 `y-websocket` 地址。开发与生产分别在对应模式的环境文件中配置 |
 | `VITE_OUT_DIR` | 构建产物目录，相对于执行命令时的目录 |
 | `VITE_ALIYUN_DASHSCOPE_KEY` / `VITE_DEEPSEEK_API_KEY` | 集成 TinyRobot 后，在 `web/.env` 中填写其一 |
 

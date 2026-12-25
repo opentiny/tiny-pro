@@ -4,7 +4,7 @@ title: "快速上手"
 
 # 快速上手
 
-本文说明 `tiny init pro` 生成出来的项目怎么跑起来。安装、选项和常用命令的总览见仓库根目录 [README.md](../README.md)。在本仓库里改模板时，前端源码在 `template/tinyvue`（生成后为 `web`），Nest.js 在 `template/nestJs`，Spring Boot 在 `template/springboot`。
+本文说明 `tiny init pro` 生成出来的项目怎么跑起来。安装、选项和常用命令的总览见站内的 [总览](./start)。在本仓库里改模板时，前端源码在 `template/tinyvue`（生成后为 `web`），Nest.js 在 `template/nestJs`，Spring Boot 在 `template/springboot`。
 
 ## 环境
 
@@ -121,9 +121,9 @@ docker compose up -d --build
 
 ## 构建工具和可选功能
 
-构建工具在初始化时选定，默认 Vite。Vite 使用上面的 `dev` 和 `start:mock`。
+构建工具在初始化时选定，默认 Vite。上文“不连接后端”的完整 Mock 流程仅适用于 Vite，它的 `start:mock` 会同时启动 8848 Mock 服务和前端。
 
-选 Webpack、Rspack 或 Farm 时，脚手架会改写 `web/package.json` 里的 `start:mock` 和 `build`，并删除其他构建配置。此时在 `web` 目录执行 `npm run start:mock` 启动开发服务，执行 `npm run build` 打包。不要再使用仍指向 Vite 的 `dev` 脚本。
+选 Webpack、Rspack 或 Farm 时，脚手架会改写 `web/package.json` 里的 `start:mock` 和 `build`，并删除其他构建配置。此时 `start:mock` 只启动对应构建工具的开发服务器，不会启动 8848 Mock；API 仍代理到 `http://127.0.0.1:3000`，因此需要先启动 Nest.js 或 Spring Boot。若只生成前端且不准备后端，请选择 Vite。在 `web` 目录执行 `npm run start:mock` 启动开发服务器，执行 `npm run build` 打包，不要再使用仍指向 Vite 的 `dev` 脚本。
 
 | 功能 | 初始化后如何使用 |
 | --- | --- |

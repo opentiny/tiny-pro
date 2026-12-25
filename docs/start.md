@@ -52,7 +52,9 @@ tiny init pro
 - 集成 Nest.js 服务端
 - 集成 SpringBoot 服务端
 
-选择了服务端之后，才会继续询问是否已经准备好数据库，以及 Redis、MySQL 的地址。数据库可以先选「暂不配置」，之后再改环境变量。
+选择了服务端之后，才会继续询问是否已经准备好数据库，以及 Redis、MySQL 的地址。选择「暂不配置服务端」不会生成后端目录，需要后端时请重新初始化并完成配置。
+
+生成 Spring Boot 项目时，脚手架会把填写的数据库和 Redis 配置作为具体值写入 `springboot/src/main/resources/application-local.properties`。之后更换连接信息要直接修改该文件，仅设置 `MYSQL_*` 或 `REDIS_*` 环境变量不会覆盖这些生成值。
 
 额外功能可以多选：
 
@@ -102,6 +104,8 @@ pnpm dev
 
 `pnpm dev` 只启动前端，并代理到 `http://127.0.0.1:3000`。后端需要另开终端：连数据库用 `pnpm dev:backend`，不连数据库用 `pnpm nest:mock`。Spring Boot 的启动方式见 [后端指南](./back-end-guide)。
 
-浏览器打开 [http://localhost:3031/](http://localhost:3031/)。默认账号 `admin@no-reply.com` / `admin`。
+浏览器打开 `http://localhost:3031/`。默认账号 `admin@no-reply.com` / `admin`。
 
-默认构建工具是 Vite。生产构建在 `web` 目录执行 `pnpm build`（或 `npm run build`）。若初始化时选了 Webpack、Rspack 或 Farm，开发命令是 `web` 目录下的 `npm run start:mock`，打包仍是 `npm run build`。产物目录由 `VITE_OUT_DIR` 决定，未配置时使用该构建工具的默认输出目录。
+默认构建工具是 Vite，上面的无后端 Mock 流程也只适用于 Vite。生产构建在 `web` 目录执行 `pnpm build`（或 `npm run build`）。
+
+若初始化时选了 Webpack、Rspack 或 Farm，`web` 目录下的 `npm run start:mock` 只启动对应构建工具的开发服务器，API 仍代理到 `http://127.0.0.1:3000`，因此需要先启动 Nest.js 或 Spring Boot。若只生成前端且不准备后端，请选择 Vite。打包仍使用 `npm run build`，产物目录由 `VITE_OUT_DIR` 决定，未配置时使用该构建工具的默认输出目录。

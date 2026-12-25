@@ -18,7 +18,7 @@ title: "后端指南"
 | Spring Boot 本地 | 在 `springboot` 目录执行 `mvn spring-boot:run -Dspring-boot.run.profiles=local` | JDK 17、Maven 3.9+、MySQL、Redis |
 | Spring Boot Docker | 在 `springboot` 目录执行 `docker compose up -d --build` | Docker |
 
-前端连接这些后端时使用 `pnpm dev`，不要再用 `pnpm start:mock`。代理目标是 `http://127.0.0.1:3000`，转发前会去掉 `/api`。因此本地后端的全局前缀保持 `/`。
+生成项目连接这些后端时，在项目根目录使用 `pnpm dev`，不要再用 `pnpm start:mock`。在 TinyPro 源码仓库中联调 `template/` 下的后端时，前端应使用 `pnpm dev:vite`；仓库根目录的 `pnpm dev` 启动的是前端 Mock，不会把请求转发给后端。代理目标是 `http://127.0.0.1:3000`，转发前会去掉 `/api`。因此本地后端的全局前缀保持 `/`。
 
 Nest 健康检查：`curl http://127.0.0.1:3000/healthCheck`，返回 `success`。Swagger 需 `ENABLE_SWAGGER=true`，地址为 `http://localhost:3000/api`。
 
@@ -67,7 +67,7 @@ Nest 默认 `PREVIEW_MODE=true`。这时上表里的员工、项目、富文本�
 | REFRESH_TOKEN_TTL | number | 刷新令牌过期时间 |
 | DEVICE_LIMIT | number | 设备数量限制, -1表示无限制 |
 | PREVIEW_MODE | boolean | 为 true 时拒绝带 `@Reject` 的接口。模板默认 true |
-| MOCK_MODE | string | `true` 时不连接数据库，由 `pnpm start:mock` 自动设置 |
+| MOCK_MODE | string | `true` 时不连接数据库。生成项目根目录的 `pnpm nest:mock` 或 Nest 目录的 `pnpm start:mock` 会自动设置 |
 | ENABLE_SWAGGER | boolean | 是否启用 Swagger，默认 false |
 | SWAGGER_TITLE | string | Swagger文档标题 |
 | SWAGGER_DESC | string | Swagger文档简介 |
@@ -120,7 +120,12 @@ export class User {
 
 ## 初始化数据
 
-种子数据写在各模块的 `*.initializer.ts`，由该模块自己的 `onModuleInit` 在首次安装时写入。`AppModule.onModuleInit` 只负责检查 Redis 里的 `FLAG:INSTALL`，已安装则跳过。不要把新的菜单或权限只写在 `AppModule` 里。已有数据库不会因为改了 initializer 而自动更新。
+初始化器分为两类：
+
+- 应用、菜单、权限、角色和用户属于核心初始化器，对外提供 `run()`。`AppModule.onModuleInit` 检查 Redis 里的 `FLAG:INSTALL` 后，会依次显式调用这些初始化器的 `run()`，最后记录安装完成。新增核心初始化器时，还必须在 `AppModule.onModuleInit` 中加入对应调用。
+- 员工、项目、富文本等演示数据初始化器实现自己的 `onModuleInit`，由 Nest 生命周期触发。
+
+种子数据仍写在各模块的 `*.initializer.ts`。已有数据库不会因为修改 initializer 而自动更新。
 
 ## 国际化
 

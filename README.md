@@ -48,7 +48,9 @@ tiny init pro
 
 推荐第一次先保持默认：只生成前端，构建工具选 Vite，额外功能先不选。
 
-选了服务端并选择已经准备好数据库时，会继续询问 Redis 和 MySQL 的地址、端口、库名、账号和密码。库名没有默认值，需要事先建好一个空库。Nest.js 示例库名是 `demo_tiny_pro`，Spring Boot 示例库名是 `tinypro_db`。数据库也可以先选「暂不配置」，之后再改环境变量。
+选了服务端并选择「已完成数据库服务安装，开始配置」时，会继续询问 Redis 和 MySQL 的地址、端口、库名、账号和密码。库名没有默认值，需要事先建好一个空库。Nest.js 示例库名是 `demo_tiny_pro`，Spring Boot 示例库名是 `tinypro_db`。选择「暂不配置服务端」不会生成后端目录，需要后端时请重新初始化并完成配置。
+
+生成 Spring Boot 项目时，脚手架会把当时填写的数据库和 Redis 配置作为具体值写入 `springboot/src/main/resources/application-local.properties`。之后要更换连接信息，应直接修改该文件；仅设置 `MYSQL_*` 或 `REDIS_*` 环境变量不会覆盖这些生成值。
 
 项目名以 `tiny-pro` 为例。前端目录固定叫 `web`：
 
@@ -131,12 +133,9 @@ CREATE DATABASE tinypro_db
   COLLATE utf8mb4_unicode_ci;
 ```
 
-PowerShell：
+生成项目的数据库和 Redis 连接已经写入 `application-local.properties`。需要调整时，修改其中的 `spring.datasource.*` 和 `spring.data.redis.*`。JWT 密钥仍可通过环境变量覆盖。PowerShell：
 
 ```powershell
-$env:MYSQL_USERNAME = "root"
-$env:MYSQL_PASSWORD = "你的MySQL密码"
-$env:REDIS_HOST = "localhost"
 $env:JWT_SECRET = "change-this-jwt-secret"
 ```
 
@@ -160,9 +159,9 @@ docker compose up -d --build
 
 ## 构建工具和可选功能
 
-构建工具在初始化时选定。Vite 使用上面的 `start:mock` 和 `dev`。
+构建工具在初始化时选定。上面的无后端 Mock 流程仅适用于 Vite，它的 `start:mock` 会同时启动 8848 Mock 服务和前端。
 
-选了 Webpack、Rspack 或 Farm 时，在 `web` 目录执行 `npm run start:mock` 启动开发服务，执行 `npm run build` 打包。
+选了 Webpack、Rspack 或 Farm 时，`web` 目录的 `npm run start:mock` 只启动对应的开发服务器，API 仍代理到 `http://127.0.0.1:3000`，因此需要先启动 Nest.js 或 Spring Boot。若只生成前端且不准备后端，请选择 Vite。生产构建仍执行 `npm run build`。
 
 | 功能 | 初始化后如何使用 |
 | --- | --- |

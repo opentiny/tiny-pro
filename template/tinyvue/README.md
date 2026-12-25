@@ -10,7 +10,7 @@ Node.js 需要 `20.19+` 或 `22.12+`。npm 和 pnpm 都可以。在脚手架仓�
 npm i
 ```
 
-只看页面、不连接后端：
+使用 Vite 时，只看页面、不连接后端：
 
 ```bash
 npm run start:mock
@@ -26,7 +26,7 @@ npm run dev
 
 先启动后端，再执行这条命令。`dev` 把 `/api` 代理到后端，不会再开前端 Mock。单独启动 Mock 服务：`npm run mock`。
 
-选了 Webpack、Rspack 或 Farm 时，仍在本目录执行 `npm run start:mock` 和 `npm run build`，脚手架会改写这两个脚本。
+选了 Webpack、Rspack 或 Farm 时，脚手架仍会把开发命令写成 `npm run start:mock`，但该命令只启动对应构建工具的开发服务器，不会启动 8848 Mock。API 会代理到 `http://127.0.0.1:3000`，因此需要先启动 Nest.js 或 Spring Boot。若只生成前端且不准备后端，请选择 Vite。生产构建仍执行 `npm run build`。
 
 ## 目录
 

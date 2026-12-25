@@ -4,11 +4,11 @@ title: "目录结构"
 
 # 目录结构
 
-`tiny init pro` 生成的项目由 pnpm workspace 管理。下面以项目名 `tiny-pro`、同时集成了 Nest.js 和低代码设计器为例。只生成前端时，没有 `nestJs` 和 `lowcode-designer`。选 Spring Boot 时，目录名是 `springboot`。
+`tiny init pro` 生成的项目由 pnpm workspace 管理。下面以项目名 `tiny-pro`、同时集成了 Nest.js 和低代码设计器为例。只生成前端时没有 `nestJs`，但仍可按需集成 `lowcode-designer`。选 Spring Boot 时，目录名是 `springboot`。
 
 ```text
 tiny-pro
-├── package.json            # 根脚本：dev、start:mock、dev:backend、nest:mock
+├── package.json            # 根脚本：dev、dev:backend、nest:mock
 ├── pnpm-workspace.yaml
 ├── web                     # Vue 前端
 ├── nestJs                  # 可选，Nest.js 后端
@@ -28,7 +28,8 @@ src
 ├── directive      # v-permission
 ├── hooks          # 组合式函数，主题在 hooks/useTheme.ts
 ├── layout         # default-layout、general-layout、page-layout
-├── locale         # 本地文案，zh-CN / en-US，以及 locales.json
+├── locale         # 本地文案，zh-CN / en-US
+├── locales.json   # 后台国际化初始化数据
 ├── mock           # 8848 端口的 mock 服务；静态部署时还有浏览器内 mock
 ├── router
 │   ├── constant.ts          # 登录、404、布局容器

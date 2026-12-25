@@ -24,12 +24,12 @@ title: "Mock数据"
 
 ## Nest mock（`pnpm nest:mock`）
 
-后端 `MOCK_MODE=true`，不连接 MySQL 和 Redis。数据在 `nestJs/src/mock/data/`。前端使用 `pnpm dev`，`VITE_USE_MOCK` 保持 `false`，请求代理到 `3000` 端口。
+后端 `MOCK_MODE=true`，不连接 MySQL 和 Redis。数据在 `nestJs/src/mock/data/`。生成项目在根目录使用 `pnpm dev` 启动前端；在 TinyPro 源码仓库中联调模板时使用 `pnpm dev:vite`。这两种方式都让 `VITE_USE_MOCK` 保持 `false`，请求代理到 `3000` 端口。仓库根目录的 `pnpm dev` 启动的是前端 Mock，不会连接 Nest。
 
 此时改的是 Nest 的 mock 数据，不是 `web/src/mock`。
 
 ## 真实数据库
 
-Nest 使用 `pnpm dev:backend`，Spring Boot 使用 `mvn spring-boot:run -Dspring-boot.run.profiles=local`。演示接口由后端控制器提供，例如员工、项目、富文本和看板。路径见 [后端指南](./back-end-guide)。
+Nest 使用 `pnpm dev:backend`，Spring Boot 使用 `mvn spring-boot:run -Dspring-boot.run.profiles=local`。生成项目的前端使用 `pnpm dev`，TinyPro 源码仓库中的前端使用 `pnpm dev:vite`。演示接口由后端控制器提供，例如员工、项目、富文本和看板。路径见 [后端指南](./back-end-guide)。
 
 连上 Nest 且 `PREVIEW_MODE=true` 时，这些接口里的写入会被拒绝，查询仍然可用。Spring Boot 的 `REJECT_START` 默认为 `false`，写入不会被拒绝。

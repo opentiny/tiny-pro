@@ -50,6 +50,6 @@ export class PolicyController {
 }
 ```
 
-`GET /policy/list` 要求已登录且角色拥有 `policy::get::list`，否则返回 403。`GET /policy` 不需要登录。把 `@Public()` 放在控制器类上时，该类的接口都跳过登录校验。
+`GET /policy/list` 要求已登录且角色拥有 `policy::get::list`：没有有效 token 时返回 401，已登录但缺少该权限时返回 403。`GET /policy` 不需要登录。把 `@Public()` 放在控制器类上时，该类的接口都跳过登录校验。
 
 Spring Boot 使用同一套菜单、角色和权限数据，登录接口为 `POST /auth/login`。

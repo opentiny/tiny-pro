@@ -22,7 +22,11 @@ title: "个性化主题"
 
 ## 自定义颜色
 
-色板在 `web/src/components/theme/type.ts`。变量前缀是 `tv-`，例如 `tv-base-color-brand-6`。新增一套主题时，按现有对象增加一份 `data`，再在 `theme/index.vue` 的切换逻辑里加入对应分支。
+色板在 `web/src/components/theme/type.ts`。变量前缀是 `tv-`，例如 `tv-base-color-brand-6`。新增一套主题时需要同时完成：
+
+1. 在 `type.ts` 中增加并导出主题对象，例如 `export const OceanTheme = { data: ... }`。导出名要和保存到 `themelist` 的名称对应，`useTheme` 才能在刷新后恢复主题。
+2. 在 `theme/index.vue` 的 `themeTitle` 数组中注册主题卡片，否则主题不会出现在选择器中。
+3. 在 `change` 的切换逻辑中加入对应分支，应用主题并更新 `themelist`。
 
 自定义品牌色也可以从顶栏的色块里选。这些色值同样定义在 `type.ts` 的 `SwitchlightColor` 和 `SwitchdarkColor` 中。
 
