@@ -60,7 +60,7 @@ npm run start:mock
 
 ## 集成 Nest.js
 
-在项目根目录安装依赖：`pnpm i` 或 `npm install`。
+在项目根目录安装依赖：`pnpm i` 或 `npm install`。下面的前端命令以 Vite 为例；Webpack、Rspack 和 Farm 的启动方式见后文“构建工具和可选功能”。
 
 ### 不连接数据库
 
@@ -74,7 +74,7 @@ pnpm dev
 
 `nest:mock` 等价于在 `nestJs` 目录执行 `npm run start:mock`，环境变量 `MOCK_MODE=true`。登录、用户、角色、菜单、国际化和演示接口都读 `nestJs/src/mock/data/`。改这些 TypeScript 文件后，监听进程会重新编译并重启。接口运行时改过的数据只在内存里，重启后以文件内容为准。
 
-前端此时应使用 `pnpm dev`，而不是 `pnpm start:mock`。`dev` 把 `/api` 代理到 `http://127.0.0.1:3000`。
+Vite 前端此时应使用 `pnpm dev`，而不是 `pnpm start:mock`。`dev` 把 `/api` 代理到 `http://127.0.0.1:3000`。
 
 ### 连接 MySQL 和 Redis
 
@@ -100,7 +100,7 @@ Swagger 默认关闭。在 `.env` 中设置 `ENABLE_SWAGGER=true` 后重启，�
 
 在 `nestJs` 目录执行 `docker compose up -d`。`.env` 中的数据库名、账号需要和 Compose 里的 MySQL 环境变量一致；容器内的数据库主机名是 `mysql`，Redis 主机名是 `redis`。Windows 上请先启动 Docker Desktop。
 
-`docker ps` 中业务、MySQL、Redis 的状态都为 `Up` 后，再在项目根目录执行 `pnpm dev` 启动前端。
+`docker ps` 中业务、MySQL、Redis 的状态都为 `Up` 后，再按所选构建工具启动前端：Vite 在项目根目录执行 `pnpm dev`，其他构建工具在 `web` 目录执行 `npm run start:mock`。
 
 ## 集成 Spring Boot
 
@@ -117,7 +117,7 @@ cd springboot
 docker compose up -d --build
 ```
 
-健康检查：`curl http://localhost:3000/healthCheck`，正常返回 `success`。前端仍在项目根目录执行 `pnpm dev`。本地联调保持 `GLOBAL_PREFIX=/`，前端会去掉 `/api` 前缀再转发。细节、Flyway 和环境变量见 [后端指南](./back-end-guide)。
+健康检查：`curl http://localhost:3000/healthCheck`，正常返回 `success`。前端按构建工具启动：Vite 在项目根目录执行 `pnpm dev`，其他构建工具在 `web` 目录执行 `npm run start:mock`。本地联调保持 `GLOBAL_PREFIX=/`，前端会去掉 `/api` 前缀再转发。细节、Flyway 和环境变量见 [后端指南](./back-end-guide)。
 
 ## 构建工具和可选功能
 

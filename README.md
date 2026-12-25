@@ -87,7 +87,7 @@ npm run start:mock
 
 ### 集成了 Nest.js
 
-在项目根目录安装依赖：`pnpm i` 或 `npm install`。前端用 `pnpm dev`（或 `npm run dev`），把 `/api` 代理到 `http://127.0.0.1:3000`。这时不要再用 `pnpm start:mock`。
+在项目根目录安装依赖：`pnpm i` 或 `npm install`。构建工具为 Vite 时，前端用 `pnpm dev`（或 `npm run dev`），把 `/api` 代理到 `http://127.0.0.1:3000`。若选择 Webpack、Rspack 或 Farm，则进入 `web` 目录执行 `npm run start:mock` 启动前端。这些后端联调方式都不要使用前端 Mock。
 
 不连接数据库时，另开一个终端：
 
@@ -117,13 +117,13 @@ pnpm dev
 
 看到 `Nest application successfully started` 即表示后端已启动。首次启动会写入菜单、角色、权限和管理员。字段说明见 [后端指南](./docs/back-end-guide.md)。
 
-也可以在 `nestJs` 目录执行 `docker compose up -d`。`.env` 里的库名和账号需要与 Compose 中的 MySQL 一致；容器内数据库主机名是 `mysql`，Redis 主机名是 `redis`。三个容器都是 `Up` 之后，再在项目根目录执行 `pnpm dev`。
+也可以在 `nestJs` 目录执行 `docker compose up -d`。`.env` 里的库名和账号需要与 Compose 中的 MySQL 一致；容器内数据库主机名是 `mysql`，Redis 主机名是 `redis`。三个容器都是 `Up` 之后，再按所选构建工具启动前端：Vite 在项目根目录执行 `pnpm dev`，其他构建工具在 `web` 目录执行 `npm run start:mock`。
 
 Nest 默认处于演示模式（`PREVIEW_MODE=true`）。绑定菜单，以及员工、项目、富文本的写入会被拒绝。把 `nestJs/.env` 里的 `PREVIEW_MODE` 改为 `false` 并重启后，这些操作才会保存。新建菜单和词条不受影响。
 
 ### 集成了 Spring Boot
 
-在 `springboot` 目录启动，默认端口 `3000`。前端仍在项目根目录执行 `pnpm dev`。本地联调保持 `GLOBAL_PREFIX=/`，前端转发时会去掉 `/api` 前缀。
+在 `springboot` 目录启动，默认端口 `3000`。前端按构建工具启动：Vite 在项目根目录执行 `pnpm dev`，Webpack、Rspack 或 Farm 在 `web` 目录执行 `npm run start:mock`。本地联调保持 `GLOBAL_PREFIX=/`，前端转发时会去掉 `/api` 前缀。
 
 本地启动前创建空库，名称与 `springboot/src/main/resources/application-local.properties` 里的 JDBC 地址一致：
 

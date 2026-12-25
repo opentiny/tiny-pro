@@ -20,7 +20,7 @@ npm run start:mock
 
 这条命令设置 `MOCK_MODE=true`。登录、用户、角色、菜单、国际化和演示接口读取 `src/mock/data/`。修改这些 TypeScript 文件后，监听进程会重新编译并重启。接口运行时改过的数据只在内存里，重启后以文件内容为准。
 
-前端使用 `npm run dev`（生成项目里在根目录执行 `pnpm dev`）。账号 `admin@no-reply.com` / `admin`。
+Vite 前端在 `web` 目录使用 `npm run dev`（生成项目里可在根目录执行 `pnpm dev`）。Webpack、Rspack 或 Farm 前端在 `web` 目录执行 `npm run start:mock`；该命令只启动开发服务器，请先启动本 Nest 服务。账号 `admin@no-reply.com` / `admin`。
 
 ## 连接 MySQL 和 Redis
 

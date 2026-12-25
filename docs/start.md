@@ -94,7 +94,7 @@ pnpm i
 pnpm start:mock
 ```
 
-已经集成 Nest.js：
+已经集成 Nest.js 且构建工具为 Vite：
 
 ```bash
 cd tiny-pro
@@ -102,10 +102,16 @@ pnpm i
 pnpm dev
 ```
 
-`pnpm dev` 只启动前端，并代理到 `http://127.0.0.1:3000`。后端需要另开终端：连数据库用 `pnpm dev:backend`，不连数据库用 `pnpm nest:mock`。Spring Boot 的启动方式见 [后端指南](./back-end-guide)。
+Vite 项目的 `pnpm dev` 只启动前端，并代理到 `http://127.0.0.1:3000`。后端需要另开终端：连数据库用 `pnpm dev:backend`，不连数据库用 `pnpm nest:mock`。Spring Boot 的启动方式见 [后端指南](./back-end-guide)。
 
 浏览器打开 `http://localhost:3031/`。默认账号 `admin@no-reply.com` / `admin`。
 
 默认构建工具是 Vite，上面的无后端 Mock 流程也只适用于 Vite。生产构建在 `web` 目录执行 `pnpm build`（或 `npm run build`）。
 
-若初始化时选了 Webpack、Rspack 或 Farm，`web` 目录下的 `npm run start:mock` 只启动对应构建工具的开发服务器，API 仍代理到 `http://127.0.0.1:3000`，因此需要先启动 Nest.js 或 Spring Boot。若只生成前端且不准备后端，请选择 Vite。打包仍使用 `npm run build`，产物目录由 `VITE_OUT_DIR` 决定，未配置时使用该构建工具的默认输出目录。
+若初始化时选了 Webpack、Rspack 或 Farm，`web` 目录下的 `npm run start:mock` 只启动对应构建工具的开发服务器，API 仍代理到 `http://127.0.0.1:3000`，因此需要先启动 Nest.js 或 Spring Boot。若只生成前端且不准备后端，请选择 Vite。打包仍使用 `npm run build`。
+
+构建产物目录按工具区分：
+
+- Vite 读取 `VITE_OUT_DIR`，默认输出到 `web/dist`
+- Webpack 和 Rspack 固定输出到 `web/dist`，不读取 `VITE_OUT_DIR`
+- Farm 当前未配置自定义输出目录，也不读取 `VITE_OUT_DIR`，使用默认的 `web/dist`

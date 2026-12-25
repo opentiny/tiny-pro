@@ -6,10 +6,10 @@
 
 ## 本地启动
 
-创建空库。库名要和 `application-local.properties` 里的 JDBC 地址一致，模板默认是 `tinypro_db`：
+创建空库。库名要和 `application-local.properties` 里的 JDBC 地址一致，源码模板的本地配置默认使用 `login`：
 
 ```sql
-CREATE DATABASE tinypro_db
+CREATE DATABASE login
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 ```
@@ -48,7 +48,7 @@ curl http://localhost:3000/healthCheck
 
 ## 和前端一起用
 
-前端在生成项目的根目录执行 `pnpm dev` 或 `npm run dev`。保持 `GLOBAL_PREFIX=/`，前端会去掉 `/api` 再转发到本服务。
+Vite 前端在生成项目的根目录执行 `pnpm dev` 或 `npm run dev`。Webpack、Rspack 或 Farm 前端进入 `web` 目录执行 `npm run start:mock`；该命令只启动开发服务器，请先启动本服务。保持 `GLOBAL_PREFIX=/`，前端会去掉 `/api` 再转发到本服务。
 
 ## Docker Compose
 

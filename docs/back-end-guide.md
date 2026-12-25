@@ -18,7 +18,7 @@ title: "后端指南"
 | Spring Boot 本地 | 在 `springboot` 目录执行 `mvn spring-boot:run -Dspring-boot.run.profiles=local` | JDK 17、Maven 3.9+、MySQL、Redis |
 | Spring Boot Docker | 在 `springboot` 目录执行 `docker compose up -d --build` | Docker |
 
-生成项目连接这些后端时，在项目根目录使用 `pnpm dev`，不要再用 `pnpm start:mock`。在 TinyPro 源码仓库中联调 `template/` 下的后端时，前端应使用 `pnpm dev:vite`；仓库根目录的 `pnpm dev` 启动的是前端 Mock，不会把请求转发给后端。代理目标是 `http://127.0.0.1:3000`，转发前会去掉 `/api`。因此本地后端的全局前缀保持 `/`。
+生成项目连接这些后端时，Vite 前端在项目根目录使用 `pnpm dev`；Webpack、Rspack 或 Farm 前端进入 `web` 目录执行 `npm run start:mock`。不要使用 Vite 的 `pnpm start:mock`，它会启动前端 Mock。在 TinyPro 源码仓库中联调 `template/` 下的后端时，前端应使用 `pnpm dev:vite`；仓库根目录的 `pnpm dev` 启动的也是前端 Mock，不会把请求转发给后端。代理目标是 `http://127.0.0.1:3000`，转发前会去掉 `/api`。因此本地后端的全局前缀保持 `/`。
 
 Nest 健康检查：`curl http://127.0.0.1:3000/healthCheck`，返回 `success`。Swagger 需 `ENABLE_SWAGGER=true`，地址为 `http://localhost:3000/api`。
 

@@ -6,7 +6,7 @@ title: "前端指南"
 
 ---
 
-本文假定你已经了解 Vue 3。示例是 `tiny init pro` 生成的项目，前端在 `web` 目录。可以先按 [快速上手](./quick-start) 用 `pnpm start:mock` 只看页面。要把新菜单绑到角色并保存下来，再启动 Nest.js 或 Spring Boot。
+本文假定你已经了解 Vue 3。示例是 `tiny init pro` 生成的项目，前端在 `web` 目录。Vite 项目可以先按 [快速上手](./quick-start) 用 `pnpm start:mock` 只看页面。要把新菜单绑到角色并保存下来，再启动 Nest.js 或 Spring Boot。
 
 用 Nest 跟着做时，先把 `PREVIEW_MODE` 改为 `false` 再重启。默认值 `true` 会拒绝绑定菜单，也会拒绝修改或删除已有的菜单、权限和用户。新建词条、菜单、角色和权限仍然可以保存。
 
