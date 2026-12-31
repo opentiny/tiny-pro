@@ -33,7 +33,17 @@
         name: 'iPad (gen 5)', // 768 * 1024
         use: { ...devices['iPad (gen 5)'] },
         testDir: './tests/e2e/mobile',
-      }
+      },
+      {
+        name: 'chromium-webmcp',
+        testDir: './template/verify/tests/e2e',
+        use: {
+          ...devices['Desktop Chrome'],
+          launchOptions: {
+            args: ['--enable-features=WebMCP'],
+          },
+        },
+      },
     ],
     webServer: {
       command: resolvePlaywrightWebServerCommand(),

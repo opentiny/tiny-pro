@@ -12,6 +12,7 @@ yarn.lock
 .env
 .history
 playwright-report
+test-results
 package-lock.json
 docs/.vitepress/cache
 docs/.vitepress/dist
